@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict nt0gMpaaJjp67eGHQcZeNKHJ7PWcbCdBglwgq10P0B9RFXeBY9p5Aj953Ts8Qfv
+\restrict kxRjwtsb6CMyPnsgLgTmNPA2D369IcMi4TznfqX4txF88LbqNAZtXacbiguYkrt
 
 -- Dumped from database version 18.7
 -- Dumped by pg_dump version 18.7
@@ -709,6 +709,160 @@ ALTER TABLE ONLY public.vacancies
 
 
 --
+-- Name: idx_attempt_answers_item_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_attempt_answers_item_id ON public.attempt_answers USING btree (item_id);
+
+
+--
+-- Name: idx_document_versions_llm_request; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_document_versions_llm_request ON public.generated_document_versions USING btree (llm_request_id) WHERE (llm_request_id IS NOT NULL);
+
+
+--
+-- Name: idx_generated_documents_user_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_generated_documents_user_created ON public.generated_documents USING btree (user_id, created_at DESC);
+
+
+--
+-- Name: idx_generated_documents_vacancy; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_generated_documents_vacancy ON public.generated_documents USING btree (vacancy_id);
+
+
+--
+-- Name: idx_item_skills_skill_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_item_skills_skill_id ON public.item_skills USING btree (skill_id);
+
+
+--
+-- Name: idx_knowledge_items_author; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_knowledge_items_author ON public.knowledge_items USING btree (author_id);
+
+
+--
+-- Name: idx_knowledge_items_status_difficulty_kind; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_knowledge_items_status_difficulty_kind ON public.knowledge_items USING btree (status, difficulty, kind);
+
+
+--
+-- Name: idx_llm_requests_pending; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_llm_requests_pending ON public.llm_requests USING btree (created_at) WHERE ((status)::text = 'pending'::text);
+
+
+--
+-- Name: idx_llm_requests_user_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_llm_requests_user_created ON public.llm_requests USING btree (user_id, created_at DESC);
+
+
+--
+-- Name: idx_parsing_runs_source_started; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_parsing_runs_source_started ON public.parsing_runs USING btree (source_id, started_at DESC);
+
+
+--
+-- Name: idx_resume_skills_skill_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_resume_skills_skill_id ON public.resume_skills USING btree (skill_id);
+
+
+--
+-- Name: idx_test_attempts_test_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_test_attempts_test_id ON public.test_attempts USING btree (test_id);
+
+
+--
+-- Name: idx_test_attempts_user_started; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_test_attempts_user_started ON public.test_attempts USING btree (user_id, started_at DESC);
+
+
+--
+-- Name: idx_test_items_item_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_test_items_item_id ON public.test_items USING btree (item_id);
+
+
+--
+-- Name: idx_tests_vacancy; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_tests_vacancy ON public.tests USING btree (vacancy_id) WHERE (vacancy_id IS NOT NULL);
+
+
+--
+-- Name: idx_user_resumes_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_user_resumes_user_id ON public.user_resumes USING btree (user_id);
+
+
+--
+-- Name: idx_vacancies_company_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_vacancies_company_id ON public.vacancies USING btree (company_id);
+
+
+--
+-- Name: idx_vacancies_location; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_vacancies_location ON public.vacancies USING btree (location);
+
+
+--
+-- Name: idx_vacancies_parsing_run; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_vacancies_parsing_run ON public.vacancies USING btree (parsing_run_id) WHERE (parsing_run_id IS NOT NULL);
+
+
+--
+-- Name: idx_vacancies_published_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_vacancies_published_at ON public.vacancies USING btree (published_at DESC);
+
+
+--
+-- Name: idx_vacancies_status_kind; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_vacancies_status_kind ON public.vacancies USING btree (status, kind);
+
+
+--
+-- Name: idx_vacancy_skills_skill_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_vacancy_skills_skill_id ON public.vacancy_skills USING btree (skill_id);
+
+
+--
 -- Name: attempt_answers fk_attempt_answers_attempt; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -960,5 +1114,5 @@ ALTER TABLE ONLY public.vacancy_skills
 -- PostgreSQL database dump complete
 --
 
-\unrestrict nt0gMpaaJjp67eGHQcZeNKHJ7PWcbCdBglwgq10P0B9RFXeBY9p5Aj953Ts8Qfv
+\unrestrict kxRjwtsb6CMyPnsgLgTmNPA2D369IcMi4TznfqX4txF88LbqNAZtXacbiguYkrt
 
