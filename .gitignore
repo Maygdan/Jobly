@@ -31,6 +31,17 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
+# Go build and test output
+/backend/api
+/backend/jobly-api
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.prof
+
 # Local databases, logs, uploads, and generated artifacts
 *.db
 *.sqlite
