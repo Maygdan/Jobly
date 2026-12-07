@@ -63,6 +63,94 @@
   box-shadow: 0 8px 24px #303b3008;
 }
 
+/* Keep the shared footer at the viewport edge on short workspace pages. */
+.jobs-page { min-height: 100vh; display: flex; flex-direction: column; }
+.jobs-page > .jobs-main { width: 100%; flex: 1 0 auto; }
+.jobs-page > .project-footer { margin-top: auto; }
+
+.drawer-link { font-weight: 600; font-size: 15px; color: #526056; }
+.site-drawer { width: min(320px, 88vw); padding-right: 12px; }
+.drawer-link { padding-right: 0; }
+.drawer-link > span { width: 38px; height: 38px; border-radius: 12px; }
+.drawer-icon { width: 21px; height: 21px; }
+.drawer-link b { font-size: 25px; font-weight: 500; }
+.drawer-caption { font-size: 10px; }
+.menu-trigger { font-size: 13px; }
+.menu-trigger-icon { font-size: 19px !important; font-weight: 700; }
+
+/* Persistent, collapsible section rail. Width is shared with page containers. */
+:root { --sidebar-width: 248px; }
+.site-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; flex-direction: column; width: var(--sidebar-width); padding: 22px 12px 16px; overflow-x: hidden; overflow-y: auto; border-right: 1px solid #e8e2d9; background: #fbf9f5; box-shadow: 8px 0 30px #28332c08; transition: width 180ms ease; }
+.sidebar-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; gap: 8px; padding: 0 4px; }
+.sidebar-brand-row .brand { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0; color: #172338; text-decoration: none; font-size: 24px; font-weight: 750; letter-spacing: -1px; }
+.sidebar-brand-row .brand-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; background: var(--sage); color: white; font-size: 20px; }
+.sidebar-brand-row .brand-dot { color: var(--sage); }
+.sidebar-brand-name { white-space: nowrap; }
+.sidebar-toggle { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border: 1px solid #e5e0d8; border-radius: 11px; background: #fffdfa; color: #536a56; cursor: pointer; }
+.sidebar-toggle:hover { background: #edf2eb; }
+.sidebar-toggle .drawer-icon { width: 20px; height: 20px; }
+.sidebar-brand-row { justify-content: flex-start; gap: 14px; }
+.sidebar-wordmark { display: flex; min-width: 0; align-items: center; gap: 8px; color: #172338; font-size: 24px; font-weight: 750; letter-spacing: -1px; white-space: nowrap; }
+.sidebar-monogram { display: inline-grid; width: auto; height: auto; flex: 0 0 auto; place-items: center; background: transparent; color: var(--sage); font-size: 26px; font-weight: 800; }
+.sidebar-brand-dot { color: var(--sage); }
+.sidebar-caption { margin: 35px 9px 12px; color: #8d968d; font-size: 10px; font-weight: 750; letter-spacing: 1.5px; white-space: nowrap; }
+.sidebar-nav { display: grid; gap: 5px; margin-top: 21px; }
+.jobs-header .sidebar-nav, .service-header .sidebar-nav { display: grid; width: 100%; gap: 5px; margin: 0; margin-right: 0; }
+.is-expanded .sidebar-nav { margin-top: 0; }
+.sidebar-nav .drawer-link { display: flex; min-width: 0; width: 100%; align-items: center; gap: 12px; padding: 9px 8px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.sidebar-nav .drawer-link > span:first-child { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 11px; background: #f0eee8; color: #667d6c; }
+.sidebar-nav .drawer-link > span:nth-child(2) { display: block; width: auto; height: auto; min-width: 0; overflow: hidden; border-radius: 0; background: transparent; color: inherit; font-size: inherit; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-nav .drawer-link .drawer-icon { width: 21px; height: 21px; }
+.sidebar-nav .drawer-link.active { background: #e9efe7; color: #405e48; font-weight: 750; }
+.sidebar-nav .drawer-link.active > span:first-child { background: #d7e2d5; color: #4f7055; }
+.sidebar-nav .drawer-link:hover { background: #eef2eb; }
+.is-collapsed { align-items: center; padding-right: 8px; padding-left: 8px; }
+.is-collapsed .sidebar-brand-row { flex-direction: column; justify-content: flex-start; gap: 11px; }
+.is-collapsed .sidebar-wordmark { justify-content: center; }
+.is-collapsed .sidebar-monogram { font-size: 26px; }
+.is-collapsed .sidebar-brand-name { display: none; }
+.is-collapsed .sidebar-toggle { margin-top: 0; }
+.is-collapsed .sidebar-nav { width: 100%; margin-top: 20px; }
+.is-collapsed .sidebar-nav .drawer-link { justify-content: center; padding: 7px 0; }
+.is-collapsed .sidebar-nav .drawer-title { display: none; }
+.site-sidebar.is-collapsed .sidebar-nav .drawer-link > .drawer-title { display: none; }
+.is-collapsed .sidebar-nav .drawer-link > span:first-child { width: 42px; height: 42px; flex-basis: 42px; }
+.sidebar-bottom { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: auto; padding: 12px 8px 0; border-top: 1px solid #e9e3db; color: #748176; font-size: 11px; font-weight: 550; white-space: nowrap; }
+.sidebar-bottom .status-dot { width: 10px; height: 10px; flex: 0 0 10px; margin: 0; border-radius: 50%; }
+.is-collapsed .sidebar-bottom { justify-content: center; padding-right: 0; padding-left: 0; }
+.is-collapsed .sidebar-footer-text { display: none; }
+.jobs-page, .service-page { width: calc(100% - var(--sidebar-width)); margin-left: var(--sidebar-width); transition: width 180ms ease, margin-left 180ms ease; }
+.jobs-page .jobs-header, .service-page .service-header { max-width: none; }
+.jobs-page .jobs-header { justify-content: flex-end; }
+.service-page .service-header { justify-content: flex-start; }
+.drawer-link b { display: none; }
+
+.resume-files { max-width: 820px; margin-top: 24px; padding: 23px 25px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 8px 24px #303b3008; }
+.resume-files h2 { margin: 0; color: var(--ink); font-size: 18px; font-weight: 700; }
+.resume-files > div > p { margin: 7px 0 16px; color: #687168; font-size: 13px; font-weight: 500; }
+.resume-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.resume-file-picker { position: relative; display: inline-flex; align-items: center; min-height: 42px; overflow: hidden; border: 1px solid #dfe3da; border-radius: 10px; background: #fffefa; color: #536a56; padding: 0 14px; font-size: 13px; font-weight: 650; cursor: pointer; }
+.resume-file-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.resume-upload .search-button { min-height: 42px; }
+.resume-upload .search-button:disabled { opacity: .65; cursor: wait; }
+.resume-file-list { display: grid; gap: 8px; padding: 0; margin: 18px 0 0; list-style: none; }
+.resume-file-list li { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e9e5dd; border-radius: 12px; }
+.resume-file-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: #e9efe7; color: #536f57; font-size: 20px; }
+.resume-file-name { display: grid; gap: 4px; min-width: 0; }
+.resume-file-name strong { overflow: hidden; color: #334137; font-size: 13px; font-weight: 700; text-overflow: ellipsis; }
+.resume-file-name small { color: #6d766d; font-size: 11px; font-weight: 500; }
+.resume-file-list a { margin-left: auto; color: #526f56; font-size: 12px; font-weight: 700; text-decoration: none; }
+
+.jobs-hero h1, .workspace-content > h1 { font-weight: 650; }
+.workspace-lead, .resume-form label { color: #5d675e; font-weight: 550; }
+.resume-form input, .resume-form textarea { font-weight: 500; }
+
+@media (max-width: 650px) {
+  .resume-files { padding: 17px; }
+  .resume-upload { align-items: stretch; }
+  .resume-file-picker, .resume-upload .search-button { justify-content: center; width: 100%; }
+}
+
 .workspace-tabs a {
   padding: 10px 15px;
   border-radius: 10px;

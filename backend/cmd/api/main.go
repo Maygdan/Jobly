@@ -31,6 +31,8 @@ func main() {
 	if _, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS auth_sessions (token_hash char(64) PRIMARY KEY, user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL)`); err != nil {
 		log.Fatalf("create auth sessions: %v", err)
 	}
+	if err := ensureSimulationStore(ctx, db); err != nil { log.Fatalf("prepare simulation database: %v", err) }
+	startHHSyncLoop(db)
 
 	addr := os.Getenv("HTTP_ADDR")
 	if addr == "" {

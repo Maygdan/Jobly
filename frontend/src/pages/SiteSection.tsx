@@ -8,7 +8,7 @@ import type { AuthUser } from '../types'
 
 const sectionTitles: Record<string, string> = {
   '/knowledge': 'База знаний',
-  '/tests': 'Тестирование',
+  '/tests': 'Симуляция',
   '/analytics': 'Аналитика',
   '/faq': 'FAQ',
   '/problem': 'Нашли проблему?',

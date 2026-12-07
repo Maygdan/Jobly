@@ -14,7 +14,6 @@ export default function ServiceLayout({ title, user, children }: Props) {
   return <div className="service-page">
     <header className="service-header">
       <SiteMenu/>
-      <a className="brand" href="/"><span className="brand-icon">J</span>jobly<span className="brand-dot">.</span></a>
       <span className="service-breadcrumb">/ {title}</span>
       <AccountActions user={user}/>
     </header>

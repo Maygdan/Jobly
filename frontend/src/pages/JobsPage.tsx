@@ -29,7 +29,6 @@ export default function JobsPage({ tab, user }: Props) {
 
   return <div className="jobs-page">
     <header className="jobs-header">
-      <a className="brand" href="/"><span className="brand-icon">J</span>jobly<span className="brand-dot">.</span></a>
       <SiteMenu/>
       <AccountActions user={user}/>
     </header>
