@@ -88,12 +88,14 @@ frontend/
 backend/
   cmd/api/                       HTTP API, авторизация, вакансии и симуляция
   jobly_schema.sql               начальная схема PostgreSQL
-documentation/                   описание бренда, API и учебного режима
+documentation/                   брендбук, API, БД и материалы курсовой
 infra/llm/                       конфигурация сервиса Ollama в Compose
 compose.yaml                     конфигурация локального запуска
 ```
 
 Визуальная система описана отдельно в [брендбуке](documentation/brand.md): палитра, шрифты, иерархия текста, карточки и поведение интерфейса.
+
+Для согласования проекта по дисциплине «Базы данных» см. [описание предметной области и схемы Jobly](documentation/database-coursework.md), [план соответствия критериям курсовой](documentation/database-coursework.md#сверка-с-обязательными-требованиями-для-реляционной-бд) и [черновик сообщения преподавателю](documentation/message-to-instructor.md).
 
 ## Запуск через Docker Compose
 
