@@ -6,28 +6,49 @@ const levelNames = ['Начинающий', 'Базовый', 'Уверенны�
 
 export default function KnowledgePage() {
   const [query, setQuery] = useState('')
+  const [activeCategory, setActiveCategory] = useState('Все темы')
+  const [contentType, setContentType] = useState<'all' | 'articles' | 'questions'>('all')
   const [articles, setArticles] = useState<Article[]>([])
   const [questions, setQuestions] = useState<Question[]>([])
-  const [error, setError] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [articleState, setArticleState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [questionState, setQuestionState] = useState<'loading' | 'ready' | 'error'>('loading')
   useEffect(() => {
     const controller = new AbortController()
-    Promise.all([
-      fetch('/api/v1/knowledge/articles', { signal: controller.signal }).then((response) => { if (!response.ok) throw new Error('Articles unavailable'); return response.json() as Promise<Article[]> }),
-      fetch('/api/v1/simulation/questions?role=frontend-react', { signal: controller.signal }).then((response) => { if (!response.ok) throw new Error('Questions unavailable'); return response.json() as Promise<Question[]> }),
-    ]).then(([loadedArticles, loadedQuestions]) => { setArticles(loadedArticles); setQuestions(loadedQuestions); setLoading(false) }).catch((reason: Error) => { if (reason.name !== 'AbortError') { setError(true); setLoading(false) } })
+    fetch('/api/v1/knowledge/articles', { signal: controller.signal })
+      .then((response) => { if (!response.ok) throw new Error('Articles unavailable'); return response.json() as Promise<Article[]> })
+      .then((items) => { setArticles(items); setArticleState('ready') })
+      .catch((reason: Error) => { if (reason.name !== 'AbortError') setArticleState('error') })
+    fetch('/api/v1/simulation/questions?role=all', { signal: controller.signal })
+      .then((response) => { if (!response.ok) throw new Error('Questions unavailable'); return response.json() as Promise<Question[]> })
+      .then((items) => { setQuestions(items); setQuestionState('ready') })
+      .catch((reason: Error) => { if (reason.name !== 'AbortError') setQuestionState('error') })
     return () => controller.abort()
   }, [])
-  const matchingArticles = useMemo(() => articles.filter((article) => `${article.category} ${article.title} ${article.body} ${article.tags.join(' ')}`.toLowerCase().includes(query.toLowerCase())), [articles, query])
-  const matchingQuestions = useMemo(() => questions.filter((question) => `${question.title} ${question.body}`.toLowerCase().includes(query.toLowerCase())), [questions, query])
+  const categories = useMemo(() => ['Все темы', ...Array.from(new Set(articles.map((article) => article.category))).sort((a, b) => a.localeCompare(b, 'ru'))], [articles])
+  const matchingArticles = useMemo(() => articles.filter((article) =>
+    (activeCategory === 'Все темы' || article.category === activeCategory)
+    && `${article.category} ${article.title} ${article.body} ${article.tags.join(' ')} ${article.sourceName ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()),
+  ), [activeCategory, articles, query])
+  const matchingQuestions = useMemo(() => questions.filter((question) => `${question.title} ${question.body} ${question.role}`.toLowerCase().includes(query.trim().toLowerCase())), [questions, query])
+  const showArticles = contentType !== 'questions'
+  const showQuestions = contentType !== 'articles'
 
   return <>
     <p className="jobs-eyebrow">УЧИТЕСЬ И РАСТИТЕ</p>
     <h1>База знаний</h1>
-    <p className="service-lead">Короткие конспекты и проверенные материалы от Хабра, Яндекса, X5 и других IT-команд.</p>
-    <label className="knowledge-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти статью, вопрос или тему"/></label>
-    {error && <p className="service-load-error">Не удалось загрузить базу. Обновите страницу или проверьте соединение с API.</p>}
-    <section className="knowledge-section"><div className="knowledge-section-heading"><div><p className="jobs-eyebrow">ПОЛЕЗНЫЕ МАТЕРИАЛЫ</p><h2>Статьи для подготовки</h2></div><span>{matchingArticles.length}</span></div><div className="article-grid">{matchingArticles.map((article) => <article className="service-card article-card" key={article.id}><span className="article-category">{article.category}</span><h2>{article.title}</h2><p>{article.body}</p><div className="article-tags">{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{article.sourceName && <div className="article-source-row"><span>{article.sourceName}</span>{article.sourceUrl && <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer">Читать источник ↗</a>}</div>}</article>)}{loading && !articles.length && <p className="service-empty">Загружаем статьи…</p>}{!loading && !error && !articles.length && <p className="service-empty">Материалы пока не добавлены.</p>}{!loading && !!articles.length && !matchingArticles.length && <p className="service-empty">Статей по этому запросу нет.</p>}</div></section>
-    <section className="knowledge-section"><div className="knowledge-section-heading"><div><p className="jobs-eyebrow">ВОПРОСЫ ИЗ СИМУЛЯЦИИ</p><h2>Тренировочные задания</h2></div><a href="/tests">Открыть симуляцию →</a></div><div className="question-library">{matchingQuestions.map((question) => <article className="service-card library-question" key={question.id}><span className="article-category">{question.track === 'technical' ? 'Технический' : 'Обычный'} · {levelNames[question.level - 1]}</span><h3>{question.title}</h3><p>{question.body}</p></article>)}{!error && !questions.length && <p className="service-empty">Загружаем вопросы…</p>}{!!questions.length && !matchingQuestions.length && <p className="service-empty">Заданий по этому запросу нет.</p>}</div></section>
+    <p className="service-lead">Короткие конспекты Jobly, полезные материалы компаний и вопросы для тренировки. Выберите тему или найдите нужное по ключевым словам.</p>
+    <label className="knowledge-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти статью, вопрос или тему" aria-label="Поиск по базе знаний"/><kbd>{articleState === 'loading' || questionState === 'loading' ? 'Загрузка…' : `${articles.length + questions.length} материалов`}</kbd></label>
+    <div className="knowledge-toolbar" aria-label="Тип материалов">
+      {[['all', 'Всё'], ['articles', 'Статьи'], ['questions', 'Задания']].map(([value, label]) => <button key={value} type="button" className={contentType === value ? 'active' : ''} aria-pressed={contentType === value} onClick={() => setContentType(value as typeof contentType)}>{label}</button>)}
+    </div>
+    {showArticles && <section className="knowledge-section"><div className="knowledge-section-heading"><div><p className="jobs-eyebrow">ПОЛЕЗНЫЕ МАТЕРИАЛЫ</p><h2>Статьи и конспекты</h2></div><span>{articleState === 'ready' ? `${matchingArticles.length} из ${articles.length}` : '—'}</span></div>
+      {articleState === 'ready' && articles.length > 0 && <div className="knowledge-categories" aria-label="Фильтр по теме">{categories.map((category) => <button type="button" key={category} className={activeCategory === category ? 'active' : ''} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>}
+      {articleState === 'error' && <p className="service-load-error" role="alert">Не удалось загрузить статьи. Проверьте соединение с API и попробуйте обновить страницу.</p>}
+      <div className="article-grid">{matchingArticles.map((article) => <article className="service-card article-card" key={article.id}><span className="article-category">{article.category}</span><h2>{article.title}</h2><p>{article.body}</p><div className="article-tags">{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{article.sourceName && <div className="article-source-row"><span>{article.sourceName}</span>{article.sourceUrl && <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer">Открыть материал <span aria-hidden="true">↗</span></a>}</div>}</article>)}
+        {articleState === 'loading' && <p className="service-empty">Загружаем статьи…</p>}{articleState === 'ready' && articles.length === 0 && <p className="service-empty">Материалы скоро появятся.</p>}{articleState === 'ready' && articles.length > 0 && matchingArticles.length === 0 && <p className="service-empty">По этому запросу ничего не найдено. Измените тему или поисковую фразу.</p>}
+      </div></section>}
+    {showQuestions && <section className="knowledge-section"><div className="knowledge-section-heading"><div><p className="jobs-eyebrow">ВОПРОСЫ ИЗ СИМУЛЯЦИИ</p><h2>Тренировочные задания</h2></div><a href="/tests">Открыть симуляцию <span aria-hidden="true">→</span></a></div><div className="question-library">{matchingQuestions.map((question) => <article className="service-card library-question" key={question.id}><span className="article-category">{question.track === 'technical' ? 'Технический' : 'Общий'} · {levelNames[question.level - 1] ?? 'Уровень не указан'}</span><h3>{question.title}</h3><p>{question.body}</p></article>)}
+        {questionState === 'loading' && <p className="service-empty">Загружаем тренировочные задания…</p>}{questionState === 'error' && <p className="service-load-error" role="alert">Не удалось загрузить вопросы симуляции.</p>}{questionState === 'ready' && questions.length > 0 && matchingQuestions.length === 0 && <p className="service-empty">Заданий по этому запросу нет.</p>}{questionState === 'ready' && questions.length === 0 && <p className="service-empty">Тренировочные задания пока не добавлены.</p>}
+      </div></section>}
   </>
 }

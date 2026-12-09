@@ -3,4 +3,18 @@
 
 .vacancy-pagination{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:14px;padding:12px 0;color:#7b817b;font-size:12px}.vacancy-pagination button{border:1px solid #e6e0d8;border-radius:999px;background:#fffdfa;color:#536c59;padding:10px 16px;font:600 12px Inter,'DM Sans',sans-serif;cursor:pointer}.vacancy-pagination button:disabled{opacity:.45;cursor:not-allowed}
 
+/* Keep search controls readable as the viewport narrows. */
+.search-panel{grid-template-columns:minmax(0,1.45fr) minmax(0,.9fr) auto}
+.search-field,.location-field{min-width:0}
+.search-query-input{min-width:0}
+.search-location-input{min-width:0}
+.search-field input,.location-field input{min-width:0}
+.search-button{min-width:max-content;min-height:46px}
+.result-controls{flex-wrap:wrap;min-width:0}
+.inline-filter,.sort-control,.remote-filter,.view-switch{flex:none}
+.advanced-filter-grid label{min-width:0}
+.advanced-filter-grid input,.advanced-filter-grid select{min-width:0}
+@media(max-width:980px){.search-panel{grid-template-columns:minmax(0,1.4fr) minmax(210px,1fr)}.search-field{min-width:300px}.location-field{min-width:210px}.search-button{grid-column:1/-1}.results-heading{align-items:flex-start;flex-direction:column;gap:14px}.result-controls{width:100%}.advanced-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.search-panel{grid-template-columns:minmax(0,1fr)}.search-field,.location-field{min-width:0}.search-button{grid-column:auto}.search-field kbd{display:none}.search-field,.location-field{padding-right:7px;padding-left:9px;gap:9px}.result-controls{gap:7px}.inline-filter,.sort-control{max-width:100%}.advanced-filter-grid{grid-template-columns:minmax(0,1fr)}}
+
 .results-heading{flex-wrap:wrap}.advanced-filters{flex:1 0 100%;margin-top:5px;border:1px solid #e8e3dc;border-radius:15px;background:#fffdfa;padding:12px 16px}.advanced-filters summary{color:#5f7662;font-size:12px;font-weight:600;cursor:pointer;list-style:none}.advanced-filters summary::-webkit-details-marker{display:none}.advanced-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:12px;margin-top:14px}.advanced-filter-grid label{display:grid;gap:6px;color:#727a73;font-size:11px;font-weight:600}.advanced-filter-grid select,.advanced-filter-grid input{width:100%;height:38px;border:1px solid #e8e3dc;border-radius:10px;background:#fffdfa;color:#29352d;padding:0 10px;font:500 12px Inter,'DM Sans',sans-serif}.advanced-filter-grid select:focus,.advanced-filter-grid input:focus{outline:2px solid #d9e1d9;border-color:#879b88}.filter-validation{margin:10px 0 0;color:#98565b;font-size:11px}.vacancy-pagination span{min-width:120px;text-align:center}@media(max-width:700px){.advanced-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.advanced-filter-grid{grid-template-columns:1fr}}

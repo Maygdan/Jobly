@@ -11,6 +11,7 @@ export default function SearchPanel({ filters, updateFilter, reload }: Props) {
     <label className="search-field">
       <span>⌕</span>
       <input
+        className="search-query-input"
         value={filters.q}
         onChange={(event) => updateFilter('q', event.target.value)}
         placeholder="Должность, компания или навык"
@@ -21,6 +22,7 @@ export default function SearchPanel({ filters, updateFilter, reload }: Props) {
     <label className="location-field">
       <span>⌖</span>
       <input
+        className="search-location-input"
         value={filters.location}
         onChange={(event) => updateFilter('location', event.target.value)}
         placeholder="Город или страна"
