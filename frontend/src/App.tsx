@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import AccessStatus from './components/AccessStatus'
 import JobsPage from './pages/JobsPage'
 import AuthPage from './pages/AuthPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
+import VerifyEmailPage from './pages/VerifyEmailPage'
 import SiteSection from './pages/SiteSection'
 import type { AuthUser, WorkspaceTab } from './types'
 
@@ -20,7 +22,7 @@ function getWorkspaceTab(path: string | null): WorkspaceTab {
 export default function App() {
   const pathname = window.location.pathname
   const requestedPath = `${pathname}${window.location.search}`
-  const isAuthPage = pathname === '/login' || pathname === '/register'
+  const isAuthPage = pathname === '/login' || pathname === '/register' || pathname === '/reset-password' || pathname === '/verify-email'
   const tab = getWorkspaceTab(new URLSearchParams(window.location.search).get('tab'))
   const requiresAuth = !isAuthPage
   const [auth, setAuth] = useState<AuthState>({ status: 'checking' })
@@ -54,6 +56,8 @@ export default function App() {
     window.history.replaceState({}, '', `/login?next=${next}`)
   }, [auth.status, requestedPath])
 
+  if (pathname === '/reset-password') return <ResetPasswordPage/>
+  if (pathname === '/verify-email') return <VerifyEmailPage/>
   if (isAuthPage) return <AuthPage mode={pathname === '/register' ? 'register' : 'login'}/>
   if (auth.status === 'checking') {
     return <main className="access-status" role="status"><p>Проверяем вход…</p></main>

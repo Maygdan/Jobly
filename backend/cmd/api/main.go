@@ -32,6 +32,18 @@ func main() {
 		log.Fatalf("create auth sessions: %v", err)
 	}
 	for _, migration := range []string{
+		`ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified boolean NOT NULL DEFAULT true`,
+		`CREATE TABLE IF NOT EXISTS auth_identities (provider varchar(24) NOT NULL, subject varchar(255) NOT NULL, user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(provider,subject), UNIQUE(provider,user_id))`,
+		`CREATE TABLE IF NOT EXISTS oauth_states (state_hash char(64) PRIMARY KEY, provider varchar(24) NOT NULL, verifier text NOT NULL DEFAULT '', return_to text NOT NULL DEFAULT '/', expires_at timestamptz NOT NULL)`,
+		`CREATE TABLE IF NOT EXISTS email_action_tokens (token_hash char(64) PRIMARY KEY, user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE, purpose varchar(24) NOT NULL CHECK (purpose IN ('verify','reset')), expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`,
+		`CREATE INDEX IF NOT EXISTS email_action_tokens_user_purpose_idx ON email_action_tokens(user_id,purpose)`,
+		`CREATE TABLE IF NOT EXISTS email_action_send_limits (user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE, purpose varchar(24) NOT NULL, last_sent_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id,purpose))`,
+	} {
+		if _, err := db.ExecContext(ctx, migration); err != nil {
+			log.Fatalf("prepare auth integrations: %v", err)
+		}
+	}
+	for _, migration := range []string{
 		`ALTER TABLE vacancies ADD COLUMN IF NOT EXISTS experience varchar(40)`,
 		`ALTER TABLE vacancies ADD COLUMN IF NOT EXISTS employment_form varchar(40)`,
 	} {
@@ -39,7 +51,9 @@ func main() {
 			log.Fatalf("prepare vacancy filters: %v", err)
 		}
 	}
-	if err := ensureSimulationStore(ctx, db); err != nil { log.Fatalf("prepare simulation database: %v", err) }
+	if err := ensureSimulationStore(ctx, db); err != nil {
+		log.Fatalf("prepare simulation database: %v", err)
+	}
 	startHHSyncLoop(db)
 
 	addr := os.Getenv("HTTP_ADDR")

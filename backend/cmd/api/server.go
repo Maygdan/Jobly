@@ -32,6 +32,13 @@ func (s *server) routes() *http.ServeMux {
 	mux.HandleFunc("POST /api/v1/auth/login", s.login)
 	mux.HandleFunc("POST /api/v1/auth/logout", s.logout)
 	mux.HandleFunc("GET /api/v1/auth/me", s.me)
+	mux.HandleFunc("GET /api/v1/auth/providers", s.authProviders)
+	mux.HandleFunc("GET /api/v1/auth/oauth/{provider}/start", s.oauthStart)
+	mux.HandleFunc("GET /api/v1/auth/oauth/{provider}/callback", s.oauthCallback)
+	mux.HandleFunc("POST /api/v1/auth/email/confirm", s.confirmEmail)
+	mux.HandleFunc("POST /api/v1/auth/password/reset/request", s.requestPasswordReset)
+	mux.HandleFunc("POST /api/v1/auth/password/reset", s.resetPassword)
+	mux.HandleFunc("POST /api/v1/auth/email/verification/resend", s.resendVerification)
 	return mux
 }
 
