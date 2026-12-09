@@ -24,6 +24,9 @@ export default function JobsPage({ tab, user }: Props) {
     status,
     view,
     setView,
+    page,
+    setPage,
+    hasNextPage,
     reload,
   } = useVacancies()
 
@@ -56,7 +59,7 @@ export default function JobsPage({ tab, user }: Props) {
           view={view}
           setView={setView}
         />
-        <VacancyResults vacancies={vacancies} status={status} view={view} reload={reload}/>
+        <VacancyResults vacancies={vacancies} status={status} view={view} reload={reload} page={page} setPage={setPage} hasNextPage={hasNextPage}/>
       </>}
 
       {tab === 'resume' && <ResumeTab/>}

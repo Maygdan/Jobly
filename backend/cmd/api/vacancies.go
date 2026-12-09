@@ -18,6 +18,8 @@ type vacancy struct {
 	SalaryFrom   *float64   `json:"salaryFrom,omitempty"`
 	SalaryTo     *float64   `json:"salaryTo,omitempty"`
 	Currency     *string    `json:"currency,omitempty"`
+	Experience   *string    `json:"experience,omitempty"`
+	EmploymentForm *string  `json:"employmentForm,omitempty"`
 	Remote       *bool      `json:"remote,omitempty"`
 	URL          string     `json:"url"`
 	PublishedAt  *time.Time `json:"publishedAt,omitempty"`
@@ -36,6 +38,15 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 		}
 		limit = parsed
 	}
+	offset := 0
+	if raw := r.URL.Query().Get("offset"); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed < 0 || parsed > 20000 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "offset must be between 0 and 20000"})
+			return
+		}
+		offset = parsed
+	}
 
 	queryText := strings.TrimSpace(r.URL.Query().Get("q"))
 	kind := r.URL.Query().Get("kind")
@@ -45,18 +56,35 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 	}
 	location := strings.TrimSpace(r.URL.Query().Get("location"))
 	remote := r.URL.Query().Get("remote") == "true"
+	experience := strings.TrimSpace(r.URL.Query().Get("experience"))
+	employmentForm := strings.TrimSpace(r.URL.Query().Get("employment"))
+	var salaryMin, salaryMax *float64
+	for key, target := range map[string]**float64{"salary_min": &salaryMin, "salary_max": &salaryMax} {
+		if raw := strings.TrimSpace(r.URL.Query().Get(key)); raw != "" {
+			parsed, err := strconv.ParseFloat(raw, 64)
+			if err != nil || parsed < 0 {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": key + " must be a non-negative number"})
+				return
+			}
+			*target = &parsed
+		}
+	}
+	if salaryMin != nil && salaryMax != nil && *salaryMin > *salaryMax {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "salary_min cannot exceed salary_max"})
+		return
+	}
 
 	order := "v.published_at DESC NULLS LAST, v.id DESC"
 	switch r.URL.Query().Get("sort") {
 	case "salary_asc":
-		order = "v.salary_from ASC NULLS LAST, v.id DESC"
+		order = "COALESCE(v.salary_from,v.salary_to) ASC NULLS LAST, v.id DESC"
 	case "salary_desc":
-		order = "v.salary_to DESC NULLS LAST, v.id DESC"
+		order = "COALESCE(v.salary_to,v.salary_from) DESC NULLS LAST, v.id DESC"
 	}
 
 	query := `
 		SELECT v.id, v.title, c.name, v.location, v.salary_from, v.salary_to,
-		       v.currency, v.remote, v.url, v.published_at, v.kind, v.description, v.requirements
+		       v.currency, v.remote, v.experience, v.employment_form, v.url, v.published_at, v.kind, v.description, v.requirements
 		FROM vacancies v
 		JOIN companies c ON c.id = v.company_id
 		WHERE v.status = 'active'
@@ -64,8 +92,12 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 		AND ($2 = '' OR v.kind = $2)
 		AND ($3 = '' OR COALESCE(v.location,'') ILIKE '%' || $3 || '%')
 		AND (NOT $4 OR v.remote = true)
-		ORDER BY ` + order + ` LIMIT $5`
-	rows, err := s.db.QueryContext(r.Context(), query, queryText, kind, location, remote, limit)
+		AND ($5 = '' OR COALESCE(v.experience,'') = $5)
+		AND ($6 = '' OR COALESCE(v.employment_form,'') = $6)
+		AND ($7::numeric IS NULL OR (v.currency = 'RUR' AND COALESCE(v.salary_to,v.salary_from) >= $7))
+		AND ($8::numeric IS NULL OR (v.currency = 'RUR' AND COALESCE(v.salary_from,v.salary_to) <= $8))
+		ORDER BY ` + order + ` LIMIT $9 OFFSET $10`
+	rows, err := s.db.QueryContext(r.Context(), query, queryText, kind, location, remote, experience, employmentForm, salaryMin, salaryMax, limit, offset)
 	if err != nil {
 		log.Printf("list vacancies: %v", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not load vacancies"})
@@ -85,6 +117,8 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 			&item.SalaryTo,
 			&item.Currency,
 			&item.Remote,
+			&item.Experience,
+			&item.EmploymentForm,
 			&item.URL,
 			&item.PublishedAt,
 			&item.Kind,

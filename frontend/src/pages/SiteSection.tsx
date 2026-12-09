@@ -11,8 +11,8 @@ const sectionTitles: Record<string, string> = {
   '/tests': 'Симуляция',
   '/analytics': 'Аналитика',
   '/faq': 'FAQ',
-  '/problem': 'Нашли проблему?',
-  '/support': 'Поддержка',
+  '/problem': 'Обратная связь',
+  '/support': 'Обратная связь',
 }
 
 function getContent(path: string) {

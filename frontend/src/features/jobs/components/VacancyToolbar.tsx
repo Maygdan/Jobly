@@ -42,5 +42,36 @@ export default function VacancyToolbar({ count, status, filters, updateFilter, r
       </div>
       <button className="reset-filters" onClick={resetFilters}>Сбросить</button>
     </div>
+    <details className="advanced-filters">
+      <summary>Дополнительные фильтры</summary>
+      <div className="advanced-filter-grid">
+        <label>Опыт работы
+          <select value={filters.experience} onChange={(event) => updateFilter('experience', event.target.value)}>
+            <option value="">Любой опыт</option>
+            <option value="noExperience">Без опыта</option>
+            <option value="between1And3">От 1 до 3 лет</option>
+            <option value="between3And6">От 3 до 6 лет</option>
+            <option value="moreThan6">Более 6 лет</option>
+          </select>
+        </label>
+        <label>Занятость
+          <select value={filters.employment} onChange={(event) => updateFilter('employment', event.target.value)}>
+            <option value="">Любая</option>
+            <option value="FULL">Полная</option>
+            <option value="PART">Частичная</option>
+            <option value="PROJECT">Проектная</option>
+            <option value="FLY_IN_FLY_OUT">Вахта</option>
+            <option value="VOLUNTEER">Волонтёрство</option>
+          </select>
+        </label>
+        <label>Зарплата от, ₽
+          <input type="number" min="0" step="5000" value={filters.salaryMin} onChange={(event) => updateFilter('salaryMin', event.target.value)} placeholder="Например, 60000"/>
+        </label>
+        <label>Зарплата до, ₽
+          <input type="number" min="0" step="5000" value={filters.salaryMax} onChange={(event) => updateFilter('salaryMax', event.target.value)} placeholder="Например, 180000"/>
+        </label>
+      </div>
+      {filters.salaryMin && filters.salaryMax && Number(filters.salaryMin) > Number(filters.salaryMax) && <p className="filter-validation">Зарплата «от» не может превышать зарплату «до».</p>}
+    </details>
   </div>
 }

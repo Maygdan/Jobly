@@ -6,6 +6,8 @@ export type Vacancy = {
   salaryFrom?: number
   salaryTo?: number
   currency?: string
+  experience?: string
+  employmentForm?: string
   remote?: boolean
   url: string
   publishedAt?: string
@@ -20,6 +22,10 @@ export type VacancyFilters = {
   location: string
   remote: boolean
   sort: string
+  experience: string
+  employment: string
+  salaryMin: string
+  salaryMax: string
 }
 
 export type WorkspaceTab = 'vacancies' | 'resume' | 'preparation'

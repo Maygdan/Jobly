@@ -6,9 +6,12 @@ type Props = {
   status: 'loading' | 'ready' | 'error'
   view: 'grid' | 'list'
   reload: () => void
+  page: number
+  setPage: (page: number) => void
+  hasNextPage: boolean
 }
 
-export default function VacancyResults({ vacancies, status, view, reload }: Props) {
+export default function VacancyResults({ vacancies, status, view, reload, page, setPage, hasNextPage }: Props) {
   return <section className={`vacancy-results ${view === 'list' ? 'list-view' : 'grid-view'}`} aria-live="polite">
     {status === 'loading' && <div className="results-message">Ищем подходящие предложения…</div>}
     {status === 'error' && <div className="results-message error-state">
@@ -21,5 +24,10 @@ export default function VacancyResults({ vacancies, status, view, reload }: Prop
       <p>Измените запрос или снимите часть фильтров.</p>
     </div>}
     {status === 'ready' && vacancies.map((vacancy) => <VacancyCard key={vacancy.id} vacancy={vacancy}/>)}
+    {status === 'ready' && vacancies.length > 0 && <nav className="vacancy-pagination" aria-label="Навигация по вакансиям">
+      <button type="button" onClick={() => setPage(Math.max(0, page - 1))} disabled={page === 0}>Назад</button>
+      <span>Страница {page + 1} · показано {vacancies.length}</span>
+      <button type="button" onClick={() => setPage(page + 1)} disabled={!hasNextPage}>Дальше</button>
+    </nav>}
   </section>
 }

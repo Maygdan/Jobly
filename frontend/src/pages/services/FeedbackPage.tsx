@@ -1,14 +1,13 @@
 import { FormEvent, useState } from 'react'
 
-export default function FeedbackPage({ path }: { path: '/problem' | '/support' }) {
-  const isProblem = path === '/problem'
+export default function FeedbackPage({ path: _path }: { path: '/problem' | '/support' }) {
   const [reportSaved, setReportSaved] = useState(false)
   const [error, setError] = useState('')
 
   function saveDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const values = Object.fromEntries(new FormData(event.currentTarget).entries())
-    const key = isProblem ? 'jobly-problem-draft' : 'jobly-support-draft'
+    const key = 'jobly-feedback-draft'
     try {
       localStorage.setItem(key, JSON.stringify({ ...values, savedAt: new Date().toISOString() }))
       setReportSaved(true)
@@ -20,20 +19,19 @@ export default function FeedbackPage({ path }: { path: '/problem' | '/support' }
   }
 
   return <>
-    <p className="jobs-eyebrow">{isProblem ? 'ПОМОГИТЕ СТАТЬ ЛУЧШЕ' : 'МЫ НА СВЯЗИ'}</p>
-    <h1>{isProblem ? 'Нашли проблему?' : 'Поддержка'}</h1>
-    <p className="service-lead">
-      {isProblem ? 'Расскажите, что пошло не так, и мы разберёмся.' : 'Опишите свой вопрос — подготовим обращение.'}
-    </p>
+    <p className="jobs-eyebrow">МЫ НА СВЯЗИ</p>
+    <h1>Обратная связь</h1>
+    <p className="service-lead">Сообщите об ошибке, задайте вопрос или предложите улучшение — всё попадёт в одно обращение.</p>
     <form className="service-card feedback-form" onSubmit={saveDraft}>
-      <label>Тема<input name="subject" required placeholder={isProblem ? 'Например, не открывается вакансия' : 'Коротко о вопросе'}/></label>
+      <label>Тип обращения<select name="category" defaultValue="question"><option value="question">Вопрос</option><option value="problem">Сообщить об ошибке</option><option value="idea">Предложение</option></select></label>
+      <label>Тема<input name="subject" required placeholder="Например, не открывается вакансия"/></label>
       <label>
-        {isProblem ? 'Что произошло?' : 'Ваше сообщение'}
+        Ваше сообщение
         <textarea
           name="message"
           rows={6}
           required
-          placeholder={isProblem ? 'Шаги, которые привели к проблеме, и что вы ожидали увидеть' : 'Опишите, чем мы можем помочь'}
+          placeholder="Опишите вопрос, проблему или идею"
         />
       </label>
       <label>Email для ответа <span className="optional-label">(необязательно)</span>

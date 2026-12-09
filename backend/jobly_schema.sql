@@ -472,6 +472,8 @@ CREATE TABLE public.vacancies (
     currency character varying(3),
     location character varying(255),
     remote boolean,
+    experience character varying(40),
+    employment_form character varying(40),
     url text NOT NULL,
     status character varying(20) DEFAULT 'active'::character varying NOT NULL,
     content_hash character varying(64),

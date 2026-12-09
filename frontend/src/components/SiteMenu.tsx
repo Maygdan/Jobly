@@ -6,8 +6,7 @@ const sections = [
   { href: '/tests', icon: 'check', title: 'Симуляция' },
   { href: '/analytics', icon: 'chart', title: 'Аналитика' },
   { href: '/faq', icon: 'help', title: 'FAQ' },
-  { href: '/problem', icon: 'flag', title: 'Нашли проблему?' },
-  { href: '/support', icon: 'heart', title: 'Поддержка' },
+  { href: '/support', icon: 'heart', title: 'Обратная связь' },
 ]
 
 function Icon({ name }: { name: string }) {

@@ -3,6 +3,19 @@ import { formatExcerpt, formatPublishedDate, formatSalary } from '../formatters'
 
 export default function VacancyCard({ vacancy }: { vacancy: Vacancy }) {
   const isInternship = vacancy.kind === 'internship'
+  const experienceLabels: Record<string, string> = {
+    noExperience: 'Без опыта',
+    between1And3: '1–3 года опыта',
+    between3And6: '3–6 лет опыта',
+    moreThan6: 'Более 6 лет опыта',
+  }
+  const employmentLabels: Record<string, string> = {
+    FULL: 'Полная занятость',
+    PART: 'Частичная занятость',
+    PROJECT: 'Проектная работа',
+    FLY_IN_FLY_OUT: 'Вахта',
+    VOLUNTEER: 'Волонтёрство',
+  }
 
   return <article className="job-card">
     <div className="job-card-top">
@@ -23,6 +36,8 @@ export default function VacancyCard({ vacancy }: { vacancy: Vacancy }) {
     <div className="job-details">
       <span>⌖ {vacancy.location || 'Локация не указана'}</span>
       <span>{vacancy.remote ? 'Удалённо' : 'Формат не указан'}</span>
+      {vacancy.experience && experienceLabels[vacancy.experience] && <span>{experienceLabels[vacancy.experience]}</span>}
+      {vacancy.employmentForm && employmentLabels[vacancy.employmentForm] && <span>{employmentLabels[vacancy.employmentForm]}</span>}
       <span>{formatPublishedDate(vacancy.publishedAt)}</span>
     </div>
     <div className="job-card-bottom">

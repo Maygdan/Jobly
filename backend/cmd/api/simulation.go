@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -54,11 +55,25 @@ func ensureSimulationStore(ctx context.Context, db *sql.DB) error {
 		`CREATE TABLE IF NOT EXISTS simulation_attempt_questions (attempt_id bigint NOT NULL REFERENCES simulation_attempts(id) ON DELETE CASCADE, position integer NOT NULL, question_id bigint NOT NULL REFERENCES simulation_questions(id), answered_at timestamptz, selected_index smallint, is_correct boolean, points integer NOT NULL DEFAULT 0, skipped boolean NOT NULL DEFAULT false, PRIMARY KEY(attempt_id,position))`,
 		`CREATE TABLE IF NOT EXISTS simulation_articles (id bigserial PRIMARY KEY, category text NOT NULL, title text NOT NULL UNIQUE, body text NOT NULL, tags text[] NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now())`,
 		`ALTER TABLE simulation_questions ADD COLUMN IF NOT EXISTS role varchar(80) NOT NULL DEFAULT 'all'`,
+		`ALTER TABLE simulation_articles ADD COLUMN IF NOT EXISTS source_name text`,
+		`ALTER TABLE simulation_articles ADD COLUMN IF NOT EXISTS source_url text`,
 	}
 	for _, statement := range statements { if _, err := db.ExecContext(ctx, statement); err != nil { return err } }
 	for _, q := range simulationSeeds { encoded, _ := json.Marshal(q.options); _, err := db.ExecContext(ctx, `INSERT INTO simulation_questions(title,body,track,role,level,options,correct_index,explanation) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(title) DO UPDATE SET body=EXCLUDED.body,track=EXCLUDED.track,role=EXCLUDED.role,level=EXCLUDED.level,options=EXCLUDED.options,correct_index=EXCLUDED.correct_index,explanation=EXCLUDED.explanation,active=true`,q.title,q.body,q.track,q.role,q.level,encoded,q.answer,q.explanation); if err != nil { return err } }
 	articles := [][4]string{{"Резюме","Как описать учебный проект","Опишите задачу, личный вклад, использованные технологии и проверяемый результат.","резюме проект портфолио"},{"Собеседование","Подготовка к техническому интервью","Повторите базовые темы, проговаривайте ход рассуждений и задавайте вопросы об ограничениях решения.","интервью техника"},{"Поиск работы","Как читать вакансию","Отделяйте обязательные требования от пожеланий и уточняйте задачи, формат и критерии успеха.","вакансия отклик"},{"Стажировка","Как выбрать стажировку","Проверьте наличие наставника, реальных задач, обратной связи и понятного завершения программы.","стажировка"}}
 	for _, a := range articles { if _, err := db.ExecContext(ctx, `INSERT INTO simulation_articles(category,title,body) VALUES($1,$2,$3) ON CONFLICT(title) DO UPDATE SET category=EXCLUDED.category,body=EXCLUDED.body`,a[0],a[1],a[2]); err != nil { return err } }
+	externalArticles := []struct { category, title, body, source, url string; tags []string }{
+		{"Backend", "Гайд по подготовке к backend-собеседованию", "Автор разбирает подготовку по этапам: опыт и цели, технические темы, системный дизайн и разговор с рекрутером. Полезно составить свой план по требованиям конкретной вакансии.", "Хабр", "https://habr.com/ru/articles/876808/", []string{"backend", "собеседование", "системный дизайн"}},
+		{"Java", "План подготовки к собеседованию Java-разработчика", "Материал поможет разложить подготовку по темам и заметить пробелы в Java. Используйте его как чек-лист, а примеры задач решайте самостоятельно.", "Хабр", "https://habr.com/ru/articles/473872/", []string{"java", "собеседование", "план"}},
+		{"Стажировка", "Как проходит отбор на стажировку frontend-разработчика в Яндекс", "Официальный гайд Яндекса описывает этапы отбора, ожидания от кандидата и способы подготовиться к техническому интервью.", "Яндекс", "https://yandex.ru/yaintern/frontend", []string{"frontend", "стажировка", "интервью"}},
+		{"Стажировка", "Как проходит отбор на стажировку backend-разработчика в Яндекс", "Гайд рассказывает о подготовке к backend-секции и о том, как обсуждать решение задачи с интервьюером.", "Яндекс", "https://yandex.ru/yaintern/backend", []string{"backend", "стажировка", "интервью"}},
+		{"Собеседование", "Как Яндекс нанимает backend-разработчиков", "Официальное описание этапов интервью и примеров секций для backend-кандидатов. Сверяйте подготовку с актуальной ролью и уровнем.", "Яндекс", "https://yandex.ru/jobs/interview/backend", []string{"backend", "собеседование", "найм"}},
+		{"Стажировка", "СтартX5 Tech: IT-стажировки и команды", "Страница X5 Tech о стажировках: направления, формат работы и примеры цифровых продуктов. Подойдёт, чтобы понять, какие команды и задачи бывают в крупном ритейле.", "X5 Tech", "https://techcrew.start.x5.ru/", []string{"x5", "стажировка", "it"}},
+		{"Стажировка", "Стажировки поколения X5", "Официальная программа стажировок X5 с описанием опыта участников и доступных направлений. Проверяйте условия и открытые наборы на странице программы.", "X5", "https://generation.x5.ru/internships", []string{"x5", "стажировка", "начало карьеры"}},
+	}
+	for _, article := range externalArticles {
+		if _, err := db.ExecContext(ctx, `INSERT INTO simulation_articles(category,title,body,tags,source_name,source_url) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(title) DO UPDATE SET category=EXCLUDED.category,body=EXCLUDED.body,tags=EXCLUDED.tags,source_name=EXCLUDED.source_name,source_url=EXCLUDED.source_url`, article.category, article.title, article.body, article.tags, article.source, article.url); err != nil { return err }
+	}
 	return nil
 }
 
@@ -130,10 +145,10 @@ func (s *server) answerSimulationQuestion(w http.ResponseWriter, r *http.Request
  if err != nil { writeJSON(w,500,map[string]string{"error":"Could not save answer"}); return }
  var total int; _ = tx.QueryRowContext(r.Context(), `SELECT count(*) FROM simulation_attempt_questions WHERE attempt_id=$1`,id).Scan(&total)
  nextIndex := index+1; nextState := "active"; if nextIndex >= total || (mode == "blitz" && !right) || timedOut { nextState = "completed" }
- _, err = tx.ExecContext(r.Context(), `UPDATE simulation_attempts SET score=score+$2,question_index=$3,status=$4,question_started_at=CASE WHEN $4='active' THEN now() ELSE NULL END,completed_at=CASE WHEN $4='completed' THEN now() ELSE NULL END WHERE id=$1`,id,points,nextIndex,nextState)
- if err != nil { writeJSON(w,500,map[string]string{"error":"Could not advance attempt"}); return }; if tx.Commit() != nil { writeJSON(w,500,map[string]string{"error":"Could not commit answer"}); return }
+	_, err = tx.ExecContext(r.Context(), `UPDATE simulation_attempts SET score=score+$2,question_index=$3,status=$4::varchar,question_started_at=CASE WHEN $4::varchar='active' THEN now() ELSE NULL END,completed_at=CASE WHEN $4::varchar='completed' THEN now() ELSE NULL END WHERE id=$1`,id,points,nextIndex,nextState)
+	if err != nil { log.Printf("simulation attempt %d advance failed: %v", id, err); writeJSON(w,500,map[string]string{"error":"Не удалось перейти к следующему вопросу. Ответ сохранён не был — попробуйте ещё раз."}); return }; if err := tx.Commit(); err != nil { log.Printf("simulation attempt %d commit failed: %v", id, err); writeJSON(w,500,map[string]string{"error":"Не удалось сохранить ответ"}); return }
  var explanation string; _ = s.db.QueryRowContext(r.Context(), `SELECT explanation FROM simulation_questions WHERE id=(SELECT question_id FROM simulation_attempt_questions WHERE attempt_id=$1 AND position=$2)`,id,index+1).Scan(&explanation)
- writeJSON(w,200,map[string]any{"correct":right,"timedOut":timedOut,"points":points,"explanation":explanation,"status":nextState})
+	writeJSON(w,200,map[string]any{"correct":right,"correctIndex":correct,"timedOut":timedOut,"points":points,"explanation":explanation,"status":nextState})
 }
 
 
@@ -145,5 +160,33 @@ func(s *server)interruptSimulationAttempt(w http.ResponseWriter,r *http.Request)
 
 func (s *server) listSimulationAttempts(w http.ResponseWriter,r *http.Request){user,err:=s.sessionUser(r);if err!=nil{writeJSON(w,401,map[string]string{"error":"Authentication required"});return};rows,err:=s.db.QueryContext(r.Context(),`SELECT id,mode,track,role,level,score,status,started_at FROM simulation_attempts WHERE user_id=$1 ORDER BY started_at DESC LIMIT 50`,user.ID);if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось загрузить историю"});return};defer rows.Close();items:=[]map[string]any{};for rows.Next(){var mode,track,role,state string;var id int64;var level,score int;var started time.Time;if err:=rows.Scan(&id,&mode,&track,&role,&level,&score,&state,&started);err!=nil{continue};items=append(items,map[string]any{"id":id,"mode":mode,"track":track,"role":role,"level":level,"score":score,"status":state,"startedAt":started})};writeJSON(w,200,items)}
 
-func (s *server) listSimulationArticles(w http.ResponseWriter,r *http.Request){q:=strings.TrimSpace(r.URL.Query().Get("q"));rows,err:=s.db.QueryContext(r.Context(),`SELECT id,category,title,body,tags FROM simulation_articles WHERE $1='' OR title ILIKE '%'||$1||'%' OR body ILIKE '%'||$1||'%' OR $1=ANY(tags) ORDER BY category,title`,q);if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось загрузить материалы"});return};defer rows.Close();type article struct{ID int64 `json:"id"`;Category string `json:"category"`;Title string `json:"title"`;Body string `json:"body"`;Tags []string `json:"tags"`};items:=[]article{};for rows.Next(){var a article;if rows.Scan(&a.ID,&a.Category,&a.Title,&a.Body,&a.Tags)==nil{items=append(items,a)}};writeJSON(w,200,items)}
+func (s *server) listSimulationArticles(w http.ResponseWriter, r *http.Request) {
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	rows, err := s.db.QueryContext(r.Context(), `SELECT id,category,title,body,tags,source_name,source_url FROM simulation_articles WHERE $1='' OR title ILIKE '%'||$1||'%' OR body ILIKE '%'||$1||'%' OR COALESCE(source_name,'') ILIKE '%'||$1||'%' OR $1=ANY(tags) ORDER BY category,title`, q)
+	if err != nil {
+		writeJSON(w, 500, map[string]string{"error": "Не удалось загрузить материалы"})
+		return
+	}
+	defer rows.Close()
+	type article struct {
+		ID         int64    `json:"id"`
+		Category   string   `json:"category"`
+		Title      string   `json:"title"`
+		Body       string   `json:"body"`
+		Tags       []string `json:"tags"`
+		SourceName string   `json:"sourceName,omitempty"`
+		SourceURL  string   `json:"sourceUrl,omitempty"`
+	}
+	items := []article{}
+	for rows.Next() {
+		var item article
+		var sourceName, sourceURL sql.NullString
+		if rows.Scan(&item.ID, &item.Category, &item.Title, &item.Body, &item.Tags, &sourceName, &sourceURL) == nil {
+			if sourceName.Valid { item.SourceName = sourceName.String }
+			if sourceURL.Valid { item.SourceURL = sourceURL.String }
+			items = append(items, item)
+		}
+	}
+	writeJSON(w, 200, items)
+}
 
