@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict kxRjwtsb6CMyPnsgLgTmNPA2D369IcMi4TznfqX4txF88LbqNAZtXacbiguYkrt
+\restrict kQCyHrecYLzzmyG0P0h7hS1JS3v2gpZ1kE4Yt6XhQjyT6nIVyelEHmwVEfLdYud
 
 -- Dumped from database version 18.7
 -- Dumped by pg_dump version 18.7
@@ -306,6 +306,36 @@ ALTER TABLE public.sources ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
 
 
 --
+-- Name: test_attempt_feedback; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.test_attempt_feedback (
+    id bigint NOT NULL,
+    attempt_id bigint NOT NULL,
+    llm_request_id bigint,
+    summary text NOT NULL,
+    strengths text,
+    weaknesses text,
+    recommendations text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: test_attempt_feedback_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.test_attempt_feedback ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.test_attempt_feedback_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: test_attempts; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -472,13 +502,13 @@ CREATE TABLE public.vacancies (
     currency character varying(3),
     location character varying(255),
     remote boolean,
-    experience character varying(40),
-    employment_form character varying(40),
     url text NOT NULL,
     status character varying(20) DEFAULT 'active'::character varying NOT NULL,
     content_hash character varying(64),
     published_at timestamp with time zone,
     parsed_at timestamp with time zone DEFAULT now() NOT NULL,
+    experience character varying(40),
+    employment_form character varying(40),
     CONSTRAINT chk_vacancies_kind CHECK (((kind)::text = ANY ((ARRAY['job'::character varying, 'internship'::character varying])::text[]))),
     CONSTRAINT chk_vacancies_salary CHECK ((((salary_from IS NULL) OR (salary_from >= (0)::numeric)) AND ((salary_to IS NULL) OR (salary_to >= (0)::numeric)) AND ((salary_from IS NULL) OR (salary_to IS NULL) OR (salary_from <= salary_to)))),
     CONSTRAINT chk_vacancies_status CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'archived'::character varying])::text[])))
@@ -628,6 +658,22 @@ ALTER TABLE ONLY public.skills
 
 ALTER TABLE ONLY public.sources
     ADD CONSTRAINT sources_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: test_attempt_feedback test_attempt_feedback_attempt_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_attempt_feedback
+    ADD CONSTRAINT test_attempt_feedback_attempt_id_key UNIQUE (attempt_id);
+
+
+--
+-- Name: test_attempt_feedback test_attempt_feedback_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_attempt_feedback
+    ADD CONSTRAINT test_attempt_feedback_pkey PRIMARY KEY (id);
 
 
 --
@@ -799,6 +845,13 @@ CREATE INDEX idx_test_attempts_test_id ON public.test_attempts USING btree (test
 --
 
 CREATE INDEX idx_test_attempts_user_started ON public.test_attempts USING btree (user_id, started_at DESC);
+
+
+--
+-- Name: idx_test_feedback_llm_request; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_test_feedback_llm_request ON public.test_attempt_feedback USING btree (llm_request_id) WHERE (llm_request_id IS NOT NULL);
 
 
 --
@@ -1009,6 +1062,22 @@ ALTER TABLE ONLY public.test_attempts
 
 
 --
+-- Name: test_attempt_feedback fk_test_feedback_attempt; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_attempt_feedback
+    ADD CONSTRAINT fk_test_feedback_attempt FOREIGN KEY (attempt_id) REFERENCES public.test_attempts(id) ON DELETE CASCADE;
+
+
+--
+-- Name: test_attempt_feedback fk_test_feedback_llm; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_attempt_feedback
+    ADD CONSTRAINT fk_test_feedback_llm FOREIGN KEY (llm_request_id) REFERENCES public.llm_requests(id) ON DELETE SET NULL;
+
+
+--
 -- Name: test_items fk_test_items_item; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1116,5 +1185,5 @@ ALTER TABLE ONLY public.vacancy_skills
 -- PostgreSQL database dump complete
 --
 
-\unrestrict kxRjwtsb6CMyPnsgLgTmNPA2D369IcMi4TznfqX4txF88LbqNAZtXacbiguYkrt
+\unrestrict kQCyHrecYLzzmyG0P0h7hS1JS3v2gpZ1kE4Yt6XhQjyT6nIVyelEHmwVEfLdYud
 
