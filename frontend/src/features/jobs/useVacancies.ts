@@ -13,6 +13,7 @@ const initialFilters: VacancyFilters = {
   salaryMin: '',
   salaryMax: '',
   preferences: false,
+  favoritesOnly: false,
 }
 
 export function useVacancies() {
@@ -23,6 +24,7 @@ export function useVacancies() {
   const [refresh, setRefresh] = useState(0)
   const [page, setPage] = useState(0)
   const [hasNextPage, setHasNextPage] = useState(false)
+  const [totalCount, setTotalCount] = useState(0)
   const [preferenceName, setPreferenceName] = useState('Предпочтения')
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export function useVacancies() {
   useEffect(() => {
     if (filters.salaryMin && filters.salaryMax && Number(filters.salaryMin) > Number(filters.salaryMax)) {
       setVacancies([])
+      setTotalCount(0)
       setHasNextPage(false)
       setStatus('ready')
       return
@@ -51,6 +54,8 @@ export function useVacancies() {
       fetch(`/api/v1/vacancies?${params}`, { signal: controller.signal })
         .then((response) => {
           if (!response.ok) throw new Error('Не удалось загрузить вакансии')
+          const count = Number(response.headers.get('X-Total-Count'))
+          setTotalCount(Number.isFinite(count) ? count : 0)
           return response.json() as Promise<Vacancy[]>
         })
         .then((items) => {
@@ -59,7 +64,7 @@ export function useVacancies() {
           setStatus('ready')
         })
         .catch((error: Error) => {
-          if (error.name !== 'AbortError') setStatus('error')
+          if (error.name !== 'AbortError') { setTotalCount(0); setStatus('error') }
         })
     }, 220)
 
@@ -86,6 +91,18 @@ export function useVacancies() {
     setRefresh((value) => value + 1)
   }
 
+  async function toggleFavorite(vacancy: Vacancy) {
+    const saved = !vacancy.saved
+    setVacancies((current) => current.map((item) => item.id === vacancy.id ? { ...item, saved } : item))
+    try {
+      const response = await fetch(`/api/v1/vacancies/${vacancy.id}/favorite`, { method: saved ? 'PUT' : 'DELETE' })
+      if (!response.ok) throw new Error('Не удалось обновить избранное')
+      reload()
+    } catch {
+      setVacancies((current) => current.map((item) => item.id === vacancy.id ? { ...item, saved: vacancy.saved } : item))
+    }
+  }
+
   return {
     filters,
     updateFilter,
@@ -97,6 +114,8 @@ export function useVacancies() {
     page,
     setPage,
     hasNextPage,
+    totalCount,
+    toggleFavorite,
     preferenceName,
     reload,
   }

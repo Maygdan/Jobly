@@ -4,7 +4,6 @@ const sections = [
   { href: '/', icon: 'home', title: 'Главная' },
   { href: '/knowledge', icon: 'book', title: 'База знаний' },
   { href: '/tests', icon: 'check', title: 'Симуляция' },
-  { href: '/analytics', icon: 'chart', title: 'Аналитика' },
   { href: '/faq', icon: 'help', title: 'FAQ' },
   { href: '/support', icon: 'heart', title: 'Обратная связь' },
 ]

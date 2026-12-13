@@ -1,7 +1,7 @@
 import type { Vacancy } from '../../../types'
 import { formatExcerpt, formatPublishedDate, formatSalary } from '../formatters'
 
-export default function VacancyCard({ vacancy }: { vacancy: Vacancy }) {
+export default function VacancyCard({ vacancy, onToggleFavorite }: { vacancy: Vacancy; onToggleFavorite: () => void }) {
   const isInternship = vacancy.kind === 'internship'
   const experienceLabels: Record<string, string> = {
     noExperience: 'Без опыта',
@@ -19,15 +19,21 @@ export default function VacancyCard({ vacancy }: { vacancy: Vacancy }) {
 
   return <article className="job-card">
     <div className="job-card-top">
-      <div className="company-avatar">{vacancy.company.trim().slice(0, 1).toUpperCase()}</div>
+      <div className="company-avatar" aria-label={`Логотип компании ${vacancy.company}`}>
+        {vacancy.companyLogoUrl
+          ? <img src={vacancy.companyLogoUrl} alt="" onError={(event) => { event.currentTarget.hidden = true }}/> 
+          : <span>{vacancy.company.trim().replace(/^[^\p{L}\p{N}]+/u, '').slice(0, 1).toLocaleUpperCase('ru-RU') || '•'}</span>}
+      </div>
       <span className={`job-type ${isInternship ? 'internship' : ''}`}>{isInternship ? 'Стажировка' : 'Вакансия'}</span>
       <button
-        className="save-job"
-        title="Сохранить вакансию"
-        aria-label="Сохранить вакансию"
-        onClick={(event) => event.currentTarget.classList.toggle('saved')}
+        type="button"
+        title={vacancy.saved ? 'Убрать из понравившихся' : 'Добавить в понравившиеся'}
+        aria-label={vacancy.saved ? 'Убрать из понравившихся' : 'Добавить в понравившиеся'}
+        aria-pressed={Boolean(vacancy.saved)}
+        className={`save-job${vacancy.saved ? ' saved' : ''}`}
+        onClick={onToggleFavorite}
       >
-        ♡
+        {vacancy.saved ? '♥' : '♡'}
       </button>
     </div>
     <p className="job-company">{vacancy.company}</p>

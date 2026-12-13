@@ -17,6 +17,7 @@ export function createVacancyQuery(filters: VacancyFilters, page: number) {
   if (filters.salaryMin) params.set('salary_min', filters.salaryMin)
   if (filters.salaryMax) params.set('salary_max', filters.salaryMax)
   if (filters.preferences) params.set('preferences', 'true')
+  if (filters.favoritesOnly) params.set('saved', 'true')
   return params
 }
 

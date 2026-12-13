@@ -13,7 +13,7 @@ type AuthState =
   | { status: 'error' }
   | { status: 'allowed'; user: AuthUser }
 
-const servicePaths = new Set(['/knowledge', '/tests', '/analytics', '/faq', '/problem', '/support'])
+const servicePaths = new Set(['/knowledge', '/tests', '/faq', '/problem', '/support'])
 
 function getWorkspaceTab(path: string | null): WorkspaceTab {
   return path === 'resume' || path === 'preparation' ? path : 'vacancies'

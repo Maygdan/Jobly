@@ -9,9 +9,10 @@ type Props = {
   page: number
   setPage: (page: number) => void
   hasNextPage: boolean
+  toggleFavorite: (vacancy: Vacancy) => void
 }
 
-export default function VacancyResults({ vacancies, status, view, reload, page, setPage, hasNextPage }: Props) {
+export default function VacancyResults({ vacancies, status, view, reload, page, setPage, hasNextPage, toggleFavorite }: Props) {
   return <section className={`vacancy-results ${view === 'list' ? 'list-view' : 'grid-view'}`} aria-live="polite">
     {status === 'loading' && Array.from({ length: 4 }, (_, index) => <div className="vacancy-skeleton" key={`vacancy-skeleton-${index}`} role="status" aria-label="Загружаем вакансию">
       <span className="skeleton skeleton-avatar"/><span className="skeleton skeleton-line short"/><span className="skeleton skeleton-line medium"/><span className="skeleton skeleton-line long"/><span className="skeleton skeleton-line long"/>
@@ -26,7 +27,7 @@ export default function VacancyResults({ vacancies, status, view, reload, page, 
       <strong>Пока ничего не найдено</strong>
       <p>Измените запрос или снимите часть фильтров.</p>
     </div>}
-    {status === 'ready' && vacancies.map((vacancy) => <VacancyCard key={vacancy.id} vacancy={vacancy}/>)}
+    {status === 'ready' && vacancies.map((vacancy) => <VacancyCard key={vacancy.id} vacancy={vacancy} onToggleFavorite={() => toggleFavorite(vacancy)}/>)}
     {status === 'ready' && vacancies.length > 0 && <nav className="vacancy-pagination" aria-label="Навигация по вакансиям">
       <button type="button" onClick={() => setPage(Math.max(0, page - 1))} disabled={page === 0}>Назад</button>
       <span>Страница {page + 1} · показано {vacancies.length}</span>

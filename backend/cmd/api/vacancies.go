@@ -13,24 +13,31 @@ import (
 )
 
 type vacancy struct {
-	ID           int64      `json:"id"`
-	Title        string     `json:"title"`
-	Company      string     `json:"company"`
-	Location     *string    `json:"location,omitempty"`
-	SalaryFrom   *float64   `json:"salaryFrom,omitempty"`
-	SalaryTo     *float64   `json:"salaryTo,omitempty"`
-	Currency     *string    `json:"currency,omitempty"`
-	Experience   *string    `json:"experience,omitempty"`
-	EmploymentForm *string  `json:"employmentForm,omitempty"`
-	Remote       *bool      `json:"remote,omitempty"`
-	URL          string     `json:"url"`
-	PublishedAt  *time.Time `json:"publishedAt,omitempty"`
-	Kind         string     `json:"kind"`
-	Description  *string    `json:"description,omitempty"`
-	Requirements *string    `json:"requirements,omitempty"`
+	ID             int64      `json:"id"`
+	Title          string     `json:"title"`
+	Company        string     `json:"company"`
+	CompanyLogoURL string     `json:"companyLogoUrl,omitempty"`
+	Saved          bool       `json:"saved"`
+	Location       *string    `json:"location,omitempty"`
+	SalaryFrom     *float64   `json:"salaryFrom,omitempty"`
+	SalaryTo       *float64   `json:"salaryTo,omitempty"`
+	Currency       *string    `json:"currency,omitempty"`
+	Experience     *string    `json:"experience,omitempty"`
+	EmploymentForm *string    `json:"employmentForm,omitempty"`
+	Remote         *bool      `json:"remote,omitempty"`
+	URL            string     `json:"url"`
+	PublishedAt    *time.Time `json:"publishedAt,omitempty"`
+	Kind           string     `json:"kind"`
+	Description    *string    `json:"description,omitempty"`
+	Requirements   *string    `json:"requirements,omitempty"`
 }
 
 func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
+	user, authErr := s.sessionUser(r)
+	if authErr != nil {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Sign-in required"})
+		return
+	}
 	limit := 100
 	if raw := r.URL.Query().Get("limit"); raw != "" {
 		parsed, err := strconv.Atoi(raw)
@@ -61,14 +68,23 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 	experience := strings.TrimSpace(r.URL.Query().Get("experience"))
 	employmentForm := strings.TrimSpace(r.URL.Query().Get("employment"))
 	usePreferences := r.URL.Query().Get("preferences") == "true"
+	savedOnly := r.URL.Query().Get("saved") == "true"
 	var preferenceTerms []string
 	var preferenceProfile jobProfile
 	if usePreferences {
 		user, authErr := s.sessionUser(r)
-		if authErr != nil { writeJSON(w,http.StatusUnauthorized,map[string]string{"error":"Sign-in required"}); return }
+		if authErr != nil {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Sign-in required"})
+			return
+		}
 		var raw []byte
-		if err:=s.db.QueryRowContext(r.Context(),`SELECT profile FROM user_job_preferences WHERE user_id=$1`,user.ID).Scan(&raw); err!=nil && !errors.Is(err,sql.ErrNoRows) { writeJSON(w,http.StatusInternalServerError,map[string]string{"error":"Could not load preferences"});return }
-		if len(raw)>0 && json.Unmarshal(raw,&preferenceProfile)==nil { preferenceTerms=preferenceProfile.SearchTerms }
+		if err := s.db.QueryRowContext(r.Context(), `SELECT profile FROM user_job_preferences WHERE user_id=$1`, user.ID).Scan(&raw); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not load preferences"})
+			return
+		}
+		if len(raw) > 0 && json.Unmarshal(raw, &preferenceProfile) == nil {
+			preferenceTerms = preferenceProfile.SearchTerms
+		}
 	}
 	var salaryMin, salaryMax *float64
 	for key, target := range map[string]**float64{"salary_min": &salaryMin, "salary_max": &salaryMax} {
@@ -86,9 +102,16 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if usePreferences {
-		if location == "" && len(preferenceProfile.Locations)>0 { location=preferenceProfile.Locations[0] }
-		if preferenceProfile.RemoteOnly { remote=true }
-		if salaryMin==nil && preferenceProfile.SalaryMin>0 { value:=float64(preferenceProfile.SalaryMin);salaryMin=&value }
+		if location == "" && len(preferenceProfile.Locations) > 0 {
+			location = preferenceProfile.Locations[0]
+		}
+		if preferenceProfile.RemoteOnly {
+			remote = true
+		}
+		if salaryMin == nil && preferenceProfile.SalaryMin > 0 {
+			value := float64(preferenceProfile.SalaryMin)
+			salaryMin = &value
+		}
 	}
 
 	order := "v.published_at DESC NULLS LAST, v.id DESC"
@@ -99,12 +122,7 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 		order = "COALESCE(v.salary_to,v.salary_from) DESC NULLS LAST, v.id DESC"
 	}
 
-	query := `
-		SELECT v.id, v.title, c.name, v.location, v.salary_from, v.salary_to,
-		       v.currency, v.remote, v.experience, v.employment_form, v.url, v.published_at, v.kind, v.description, v.requirements
-		FROM vacancies v
-		JOIN companies c ON c.id = v.company_id
-		WHERE v.status = 'active'
+	where := `v.status = 'active'
 		AND ($1 = '' OR (v.title || ' ' || c.name || ' ' || COALESCE(v.location,'') || ' ' || COALESCE(v.description,'') || ' ' || COALESCE(v.requirements,'')) ILIKE '%' || $1 || '%')
 		AND ($2 = '' OR v.kind = $2)
 		AND ($3 = '' OR COALESCE(v.location,'') ILIKE '%' || $3 || '%')
@@ -117,8 +135,21 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 		  SELECT 1 FROM unnest($10::text[]) term
 		  WHERE (v.title || ' ' || c.name || ' ' || COALESCE(v.description,'') || ' ' || COALESCE(v.requirements,'')) ILIKE '%' || term || '%'
 		)))
-		ORDER BY ` + order + ` LIMIT $11 OFFSET $12`
-	rows, err := s.db.QueryContext(r.Context(), query, queryText, kind, location, remote, experience, employmentForm, salaryMin, salaryMax, usePreferences, preferenceTerms, limit, offset)
+		AND (NOT $12::boolean OR EXISTS (SELECT 1 FROM user_saved_vacancies saved WHERE saved.user_id=$11 AND saved.vacancy_id=v.id))`
+	countArgs := []any{queryText, kind, location, remote, experience, employmentForm, salaryMin, salaryMax, usePreferences, preferenceTerms, user.ID, savedOnly}
+	var total int64
+	if err := s.db.QueryRowContext(r.Context(), `SELECT count(*) FROM vacancies v JOIN companies c ON c.id=v.company_id WHERE `+where, countArgs...).Scan(&total); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not count vacancies"})
+		return
+	}
+	query := `
+		SELECT v.id, v.title, c.name, COALESCE(c.logo_url,''), EXISTS(SELECT 1 FROM user_saved_vacancies saved WHERE saved.user_id=$11 AND saved.vacancy_id=v.id), v.location, v.salary_from, v.salary_to,
+		       v.currency, v.remote, v.experience, v.employment_form, v.url, v.published_at, v.kind, v.description, v.requirements
+		FROM vacancies v
+		JOIN companies c ON c.id = v.company_id
+		WHERE ` + where + ` ORDER BY ` + order + ` LIMIT $13 OFFSET $14`
+	args := append(append([]any{}, countArgs...), limit, offset)
+	rows, err := s.db.QueryContext(r.Context(), query, args...)
 	if err != nil {
 		log.Printf("list vacancies: %v", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not load vacancies"})
@@ -133,6 +164,8 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 			&item.ID,
 			&item.Title,
 			&item.Company,
+			&item.CompanyLogoURL,
+			&item.Saved,
 			&item.Location,
 			&item.SalaryFrom,
 			&item.SalaryTo,
@@ -157,5 +190,46 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not read vacancies"})
 		return
 	}
+	w.Header().Set("X-Total-Count", strconv.FormatInt(total, 10))
 	writeJSON(w, http.StatusOK, items)
+}
+
+func (s *server) saveVacancyFavorite(w http.ResponseWriter, r *http.Request) {
+	s.setVacancyFavorite(w, r, true)
+}
+
+func (s *server) removeVacancyFavorite(w http.ResponseWriter, r *http.Request) {
+	s.setVacancyFavorite(w, r, false)
+}
+
+func (s *server) setVacancyFavorite(w http.ResponseWriter, r *http.Request, saved bool) {
+	user, err := s.sessionUser(r)
+	if err != nil {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Sign-in required"})
+		return
+	}
+	vacancyID, err := strconv.ParseInt(r.PathValue("vacancyID"), 10, 64)
+	if err != nil || vacancyID < 1 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid vacancy id"})
+		return
+	}
+	if saved {
+		var exists bool
+		if err = s.db.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM vacancies WHERE id=$1 AND status='active')`, vacancyID).Scan(&exists); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not save vacancy"})
+			return
+		}
+		if !exists {
+			http.NotFound(w, r)
+			return
+		}
+		_, err = s.db.ExecContext(r.Context(), `INSERT INTO user_saved_vacancies(user_id,vacancy_id) VALUES($1,$2) ON CONFLICT DO NOTHING`, user.ID, vacancyID)
+	} else {
+		_, err = s.db.ExecContext(r.Context(), `DELETE FROM user_saved_vacancies WHERE user_id=$1 AND vacancy_id=$2`, user.ID, vacancyID)
+	}
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not update saved vacancy"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"vacancyId": vacancyID, "saved": saved})
 }

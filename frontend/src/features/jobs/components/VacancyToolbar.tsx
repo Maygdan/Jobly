@@ -16,7 +16,7 @@ export default function VacancyToolbar({ count, status, filters, updateFilter, r
     <div>
       <p className="jobs-eyebrow">ВАША ЛЕНТА</p>
       <h2>Вакансии для вас</h2>
-      <p className="results-count">{status === 'ready' ? `${count} предложений` : 'Подбираем предложения…'}</p>
+      <p className="results-count">{status === 'ready' ? `Всего найдено: ${count}` : 'Подбираем предложения…'}</p>
     </div>
     <div className="result-controls">
       <label className="inline-filter">Тип
@@ -33,6 +33,10 @@ export default function VacancyToolbar({ count, status, filters, updateFilter, r
       <label className="remote-filter preference-filter">
         <input type="checkbox" checked={filters.preferences} onChange={(event) => updateFilter('preferences', event.target.checked)}/>
         {preferenceName}
+      </label>
+      <label className="remote-filter">
+        <input type="checkbox" checked={filters.favoritesOnly} onChange={(event) => updateFilter('favoritesOnly', event.target.checked)}/>
+        Понравившиеся
       </label>
       <label className="sort-control">Сначала
         <select value={filters.sort} onChange={(event) => updateFilter('sort', event.target.value)}>

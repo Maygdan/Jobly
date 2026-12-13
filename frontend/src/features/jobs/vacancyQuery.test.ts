@@ -13,6 +13,7 @@ const filters: VacancyFilters = {
   salaryMin: '100000',
   salaryMax: '200000',
   preferences: true,
+  favoritesOnly: false,
 }
 
 describe('vacancy pagination and query', () => {
@@ -38,5 +39,10 @@ describe('vacancy pagination and query', () => {
     expect(visibleVacancies(items)).toHaveLength(8)
     expect(vacanciesHaveNextPage(items)).toBe(true)
     expect(vacanciesHaveNextPage(items.slice(0, 8))).toBe(false)
+  })
+
+  it('adds the saved-vacancies filter only when enabled', () => {
+    expect(createVacancyQuery({ ...filters, favoritesOnly: true }, 0).get('saved')).toBe('true')
+    expect(createVacancyQuery(filters, 0).has('saved')).toBe(false)
   })
 })

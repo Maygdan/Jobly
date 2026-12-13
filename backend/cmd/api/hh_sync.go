@@ -26,8 +26,8 @@ const (
 )
 
 type hhSearchResponse struct {
-	Found int        `json:"found"`
-	Pages int        `json:"pages"`
+	Found int         `json:"found"`
+	Pages int         `json:"pages"`
 	Items []hhVacancy `json:"items"`
 }
 
@@ -45,7 +45,7 @@ type hhProfessionalRoles struct {
 	Categories []struct {
 		ID    string `json:"id"`
 		Roles []struct {
-			ID              string `json:"id"`
+			ID               string `json:"id"`
 			SearchDeprecated bool   `json:"search_deprecated"`
 		} `json:"roles"`
 	} `json:"categories"`
@@ -58,21 +58,34 @@ type hhSalaryRange struct {
 }
 
 type hhVacancy struct {
-	ID          string         `json:"id"`
-	Name        string         `json:"name"`
-	AlternateURL string        `json:"alternate_url"`
-	PublishedAt string         `json:"published_at"`
-	Employer    struct { Name string `json:"name"` } `json:"employer"`
-	Area        struct { Name string `json:"name"` } `json:"area"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	AlternateURL string `json:"alternate_url"`
+	PublishedAt  string `json:"published_at"`
+	Employer     struct {
+		Name     string            `json:"name"`
+		LogoURLs map[string]string `json:"logo_urls"`
+	} `json:"employer"`
+	Area struct {
+		Name string `json:"name"`
+	} `json:"area"`
 	SalaryRange *hhSalaryRange `json:"salary_range"`
 	Salary      *hhSalaryRange `json:"salary"` // Legacy response shape.
-	Schedule    struct { ID string `json:"id"` } `json:"schedule"`
-	Employment  struct { ID string `json:"id"` } `json:"employment"`
-	EmploymentForm struct { ID string `json:"id"` } `json:"employment_form"`
-	Experience struct { ID string `json:"id"` } `json:"experience"`
-	Internship  bool           `json:"internship"`
-	WorkFormat  json.RawMessage `json:"work_format"`
-	Snippet     struct {
+	Schedule    struct {
+		ID string `json:"id"`
+	} `json:"schedule"`
+	Employment struct {
+		ID string `json:"id"`
+	} `json:"employment"`
+	EmploymentForm struct {
+		ID string `json:"id"`
+	} `json:"employment_form"`
+	Experience struct {
+		ID string `json:"id"`
+	} `json:"experience"`
+	Internship bool            `json:"internship"`
+	WorkFormat json.RawMessage `json:"work_format"`
+	Snippet    struct {
 		Requirement    string `json:"requirement"`
 		Responsibility string `json:"responsibility"`
 	} `json:"snippet"`
@@ -278,8 +291,11 @@ func storeHHVacancy(ctx context.Context, db *sql.DB, sourceID, runID int64, item
 	}
 	var companyID int64
 	err := db.QueryRowContext(ctx, `SELECT id FROM companies WHERE name=$1 ORDER BY id LIMIT 1`, item.Employer.Name).Scan(&companyID)
+	logoURL := hhEmployerLogo(item.Employer.LogoURLs)
 	if err == sql.ErrNoRows {
-		err = db.QueryRowContext(ctx, `INSERT INTO companies(name) VALUES($1) RETURNING id`, item.Employer.Name).Scan(&companyID)
+		err = db.QueryRowContext(ctx, `INSERT INTO companies(name,logo_url) VALUES($1,NULLIF($2,'')) RETURNING id`, item.Employer.Name, logoURL).Scan(&companyID)
+	} else if err == nil && logoURL != "" {
+		_, err = db.ExecContext(ctx, `UPDATE companies SET logo_url=$1 WHERE id=$2`, logoURL, companyID)
 	}
 	if err != nil {
 		return false, fmt.Errorf("save company: %w", err)
@@ -334,6 +350,18 @@ func storeHHVacancy(ctx context.Context, db *sql.DB, sourceID, runID int64, item
 		VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'active',$17,$18)
 		ON CONFLICT(source_id,external_id) DO UPDATE SET company_id=EXCLUDED.company_id,parsing_run_id=EXCLUDED.parsing_run_id,kind=EXCLUDED.kind,title=EXCLUDED.title,description=EXCLUDED.description,requirements=EXCLUDED.requirements,salary_from=EXCLUDED.salary_from,salary_to=EXCLUDED.salary_to,currency=EXCLUDED.currency,location=EXCLUDED.location,remote=EXCLUDED.remote,experience=EXCLUDED.experience,employment_form=EXCLUDED.employment_form,url=EXCLUDED.url,content_hash=EXCLUDED.content_hash,published_at=EXCLUDED.published_at,status='active'`, sourceID, companyID, runID, item.ID, kind, item.Name, description, nullable(requirements), salaryFrom, salaryTo, currency, location, remote, nullable(item.Experience.ID), nullable(employmentForm), item.AlternateURL, hex.EncodeToString(contentHash[:]), publishedAt)
 	return wasNew, err
+}
+
+func hhEmployerLogo(logoURLs map[string]string) string {
+	for _, key := range []string{"90", "240", "original"} {
+		if candidate := strings.TrimSpace(logoURLs[key]); candidate != "" {
+			parsed, err := url.Parse(candidate)
+			if err == nil && parsed.Scheme == "https" && (parsed.Host == "hh.ru" || parsed.Host == "hhcdn.ru" || strings.HasSuffix(parsed.Host, ".hh.ru") || strings.HasSuffix(parsed.Host, ".hhcdn.ru")) {
+				return candidate
+			}
+		}
+	}
+	return ""
 }
 
 func hhVacancyIsRemote(raw json.RawMessage) bool {

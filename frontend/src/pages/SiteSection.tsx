@@ -1,5 +1,4 @@
 import ServiceLayout from '../components/ServiceLayout'
-import AnalyticsPage from './services/AnalyticsPage'
 import FaqPage from './services/FaqPage'
 import FeedbackPage from './services/FeedbackPage'
 import KnowledgePage from './services/KnowledgePage'
@@ -9,7 +8,6 @@ import type { AuthUser } from '../types'
 const sectionTitles: Record<string, string> = {
   '/knowledge': 'База знаний',
   '/tests': 'Симуляция',
-  '/analytics': 'Аналитика',
   '/faq': 'FAQ',
   '/problem': 'Обратная связь',
   '/support': 'Обратная связь',
@@ -19,7 +17,6 @@ function getContent(path: string) {
   switch (path) {
     case '/knowledge': return <KnowledgePage/>
     case '/tests': return <TestsPage/>
-    case '/analytics': return <AnalyticsPage/>
     case '/faq': return <FaqPage/>
     case '/problem':
     case '/support': return <FeedbackPage path={path}/>

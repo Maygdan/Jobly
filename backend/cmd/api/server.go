@@ -16,6 +16,8 @@ func (s *server) routes() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/v1/health", s.health)
 	mux.Handle("GET /api/v1/vacancies", s.requireAuth(s.listVacancies))
+	mux.Handle("PUT /api/v1/vacancies/{vacancyID}/favorite", s.requireAuth(s.saveVacancyFavorite))
+	mux.Handle("DELETE /api/v1/vacancies/{vacancyID}/favorite", s.requireAuth(s.removeVacancyFavorite))
 	mux.Handle("GET /api/v1/resumes", s.requireAuth(s.listResumes))
 	mux.Handle("POST /api/v1/resumes", s.requireAuth(s.uploadResume))
 	mux.Handle("POST /api/v1/resumes/{resumeID}/analyze", s.requireAuth(s.analyzeResume))

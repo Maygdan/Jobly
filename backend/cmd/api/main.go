@@ -46,6 +46,12 @@ func main() {
 	if _, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS user_job_preferences (user_id bigint PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, filter_name varchar(80) NOT NULL DEFAULT 'Preferences', enabled boolean NOT NULL DEFAULT false, profile jsonb NOT NULL DEFAULT '{}'::jsonb, messages jsonb NOT NULL DEFAULT '[]'::jsonb, source_resume_id bigint REFERENCES user_resumes(id) ON DELETE SET NULL, updated_at timestamptz NOT NULL DEFAULT now())`); err != nil {
 		log.Fatalf("prepare job preferences: %v", err)
 	}
+	if _, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS user_saved_vacancies (user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE, vacancy_id bigint NOT NULL REFERENCES vacancies(id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id,vacancy_id))`); err != nil {
+		log.Fatalf("prepare saved vacancies: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `ALTER TABLE companies ADD COLUMN IF NOT EXISTS logo_url text`); err != nil {
+		log.Fatalf("prepare company logos: %v", err)
+	}
 	for _, migration := range []string{
 		`CREATE TABLE IF NOT EXISTS assistant_practice_sessions (id bigserial PRIMARY KEY, user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE, scenario varchar(24) NOT NULL, topic varchar(240) NOT NULL, status varchar(16) NOT NULL DEFAULT 'active' CHECK (status IN ('active','completed')), total_score numeric(7,1) NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now(), completed_at timestamptz)`,
 		`CREATE TABLE IF NOT EXISTS assistant_practice_turns (id bigserial PRIMARY KEY, session_id bigint NOT NULL REFERENCES assistant_practice_sessions(id) ON DELETE CASCADE, position integer NOT NULL, question text NOT NULL, reference_answer text NOT NULL, user_answer text, score numeric(3,1), short_feedback text, detailed_answer text, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(session_id,position))`,

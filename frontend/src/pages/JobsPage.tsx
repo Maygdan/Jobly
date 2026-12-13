@@ -27,6 +27,8 @@ export default function JobsPage({ tab, user }: Props) {
     page,
     setPage,
     hasNextPage,
+    totalCount,
+    toggleFavorite,
     preferenceName,
     reload,
   } = useVacancies()
@@ -52,7 +54,7 @@ export default function JobsPage({ tab, user }: Props) {
         <SearchPanel filters={filters} updateFilter={updateFilter} reload={reload}/>
 
         <VacancyToolbar
-          count={vacancies.length}
+          count={totalCount}
           status={status}
           filters={filters}
           updateFilter={updateFilter}
@@ -61,7 +63,7 @@ export default function JobsPage({ tab, user }: Props) {
           setView={setView}
           preferenceName={preferenceName}
         />
-        <VacancyResults vacancies={vacancies} status={status} view={view} reload={reload} page={page} setPage={setPage} hasNextPage={hasNextPage}/>
+        <VacancyResults vacancies={vacancies} status={status} view={view} reload={reload} page={page} setPage={setPage} hasNextPage={hasNextPage} toggleFavorite={toggleFavorite}/>
       </>}
 
       {tab === 'resume' && <ResumeTab/>}

@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
+import AutoGrowTextarea from '../../components/AutoGrowTextarea'
 import type { ResumeDraft } from '../../types'
 
 const emptyResume: ResumeDraft = { name: '', email: '', role: '', experience: '', skills: '' }
@@ -120,8 +121,8 @@ export default function ResumeTab() {
       <label>Имя и фамилия<input value={draft.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" required maxLength={120} placeholder="Александр Иванов"/></label>
       <label>Email<input value={draft.email} onChange={(event) => update('email', event.target.value)} type="email" autoComplete="email" required maxLength={255} placeholder="you@example.com"/></label>
       <label>Желаемая должность<input value={draft.role} onChange={(event) => update('role', event.target.value)} required maxLength={120} placeholder="Например, frontend-разработчик"/></label>
-      <label>Опыт и проекты<textarea value={draft.experience} onChange={(event) => update('experience', event.target.value)} rows={5} maxLength={4000} placeholder="Опишите учебные проекты, задачи и результаты"/></label>
-      <label>Навыки<textarea value={draft.skills} onChange={(event) => update('skills', event.target.value)} rows={3} maxLength={2000} placeholder="Например: TypeScript, React, Git"/></label>
+      <label>Опыт и проекты<AutoGrowTextarea value={draft.experience} onChange={(event) => update('experience', event.target.value)} rows={3} maxLength={4000} placeholder="Опишите учебные проекты, задачи и результаты"/></label>
+      <label>Навыки<AutoGrowTextarea value={draft.skills} onChange={(event) => update('skills', event.target.value)} rows={2} maxLength={2000} placeholder="Например: TypeScript, React, Git"/></label>
       <button className="search-button">Сохранить черновик <span>→</span></button>
       {message && <p className="resume-message" role="status">{message}</p>}
     </form>
@@ -138,7 +139,7 @@ export default function ResumeTab() {
     <section className="resume-files preference-panel">
       <div><h2>Подбор по вашим предпочтениям</h2><p>Резюме и ответы анализирует локальная модель. Перед подбором проверьте и поправьте профиль.</p></div>
       {preferences.messages.length > 0 && <div className="preference-chat" aria-live="polite">{preferences.messages.map((item, index) => <p className={item.role === 'assistant' ? 'assistant-message' : 'user-message'} key={index}><strong>{item.role === 'assistant' ? 'Jobly' : 'Вы'}:</strong> {item.content}</p>)}</div>}
-      {preferences.resumeId && <form className="preference-answer" onSubmit={sendAnswer}><label>Ваш ответ<textarea value={answer} onChange={event => setAnswer(event.target.value)} maxLength={2000} rows={2} placeholder="Напишите, какие задачи вам интересны"/></label><button className="search-button" disabled={assistantBusy || !answer.trim()}>Ответить модели</button></form>}
+      {preferences.resumeId && <form className="preference-answer" onSubmit={sendAnswer}><label>Ваш ответ<AutoGrowTextarea value={answer} onChange={event => setAnswer(event.target.value)} maxLength={2000} rows={2} placeholder="Напишите, какие задачи вам интересны"/></label><button className="search-button" disabled={assistantBusy || !answer.trim()}>Ответить модели</button></form>}
       {preferences.profile.searchTerms.length > 0 && <div className="preference-editor">
         <label>Название фильтра<input value={preferences.name} maxLength={80} onChange={event => setPreferences(p => ({...p,name:event.target.value}))}/></label>
         <label>Должности и навыки для поиска<input value={preferences.profile.searchTerms.join(', ')} onChange={event => setPreferences(p => ({...p,profile:{...p.profile,searchTerms:event.target.value.split(',').map(x=>x.trim()).filter(Boolean)}}))}/></label>

@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react'
+import AutoGrowTextarea from '../../components/AutoGrowTextarea'
 
 export default function FeedbackPage({ path: _path }: { path: '/problem' | '/support' }) {
   const [reportSaved, setReportSaved] = useState(false)
@@ -27,7 +28,7 @@ export default function FeedbackPage({ path: _path }: { path: '/problem' | '/sup
       <label>Тема<input name="subject" required placeholder="Например, не открывается вакансия"/></label>
       <label>
         Ваше сообщение
-        <textarea
+        <AutoGrowTextarea
           name="message"
           rows={6}
           required

@@ -11,7 +11,7 @@ export default function FaqPage() {
     <div className="faq-list">
       {questions.map(([question, response], index) => <article className={`service-card faq-item${openQuestion === index ? ' is-open' : ''}`} key={question}>
         <button onClick={() => setOpenQuestion(openQuestion === index ? null : index)} aria-expanded={openQuestion === index}>
-          <span>{question}</span><b>{openQuestion === index ? '−' : '+'}</b>
+          <span>{question}</span><b className="faq-chevron" aria-hidden="true">{openQuestion === index ? '∨' : '>'}</b>
         </button>
         <div className="faq-answer"><div><p>{response}</p></div></div>
       </article>)}

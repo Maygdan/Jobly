@@ -7,7 +7,7 @@ const levels = ['Начинающий', 'Базовый', 'Уверенный', 
 
 export default function TestsPage() {
   const [track, setTrack] = useState('technical')
-  const [role, setRole] = useState('frontend-react')
+  const [role, setRole] = useState('backend-go')
   const [level, setLevel] = useState(1)
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [history, setHistory] = useState<History[]>([])
@@ -128,7 +128,7 @@ export default function TestsPage() {
     {!attempt && <>
       <section className="service-card simulation-setup">
         <div><h2>Настройте раунд</h2><p>Выберите направление, роль и сложность заданий.</p></div>
-        <div className="simulation-controls"><label>Направление<select value={track} onChange={(event) => setTrack(event.target.value)}><option value="technical">Техническая часть</option><option value="general">Обычная часть</option></select></label><label>Роль<select value={role} onChange={(event) => setRole(event.target.value)}><option value="frontend-react">Frontend · React</option><option value="all">Любая IT-позиция</option></select></label><label>Уровень<select value={level} onChange={(event) => setLevel(Number(event.target.value))}>{levels.map((item, index) => <option key={item} value={index + 1}>{item}</option>)}</select></label></div>
+        <div className="simulation-controls"><label>Направление<select value={track} onChange={(event) => setTrack(event.target.value)}><option value="technical">Техническая часть</option><option value="general">Обычная часть</option></select></label><label>Роль и язык<select value={role} onChange={(event) => setRole(event.target.value)}><optgroup label="Backend"><option value="backend-go">Backend · Go</option><option value="backend-java">Backend · Java</option><option value="backend-javascript">Backend · JavaScript</option></optgroup><optgroup label="Frontend"><option value="frontend-react">Frontend · React</option></optgroup><option value="all">Любая IT-позиция</option></select></label><label>Уровень<select value={level} onChange={(event) => setLevel(Number(event.target.value))}>{levels.map((item, index) => <option key={item} value={index + 1}>{item}</option>)}</select></label></div>
         <div className="simulation-mode-grid"><article className="simulation-full-mode"><span className="simulation-mode-icon">✳</span><h3>Полная симуляция</h3><p>Сначала обычный раунд, затем блиц по выбранному направлению.</p><button className="service-primary" disabled={busy} onClick={() => void start('standard', true)}>Начать полную симуляцию <span>→</span></button></article><article><span className="simulation-mode-icon">◷</span><h3>Только обычный раунд</h3><p>Задания выбранной сложности и краткий разбор ответа.</p><button className="secondary-simulation-button" disabled={busy} onClick={() => void start('standard')}>Пройти только обычный раунд</button></article><article><span className="simulation-mode-icon">⚡</span><h3>Только блиц</h3><p>Цепочка вопросов по 30 секунд. Скорость приносит баллы, неверный ответ завершает блиц.</p><button className="secondary-simulation-button" disabled={busy} onClick={() => void start('blitz')}>Пройти только блиц</button></article></div>
         {error && <p className="auth-error" role="alert">{error}</p>}
       </section>
