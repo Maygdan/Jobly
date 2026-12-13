@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import type { Vacancy } from '../../../types'
 import { formatExcerpt, formatPublishedDate, formatSalary } from '../formatters'
 
 export default function VacancyCard({ vacancy, onToggleFavorite }: { vacancy: Vacancy; onToggleFavorite: () => void }) {
+  const [logoFailed, setLogoFailed] = useState(false)
   const isInternship = vacancy.kind === 'internship'
   const experienceLabels: Record<string, string> = {
     noExperience: 'Без опыта',
@@ -20,8 +22,8 @@ export default function VacancyCard({ vacancy, onToggleFavorite }: { vacancy: Va
   return <article className="job-card">
     <div className="job-card-top">
       <div className="company-avatar" aria-label={`Логотип компании ${vacancy.company}`}>
-        {vacancy.companyLogoUrl
-          ? <img src={vacancy.companyLogoUrl} alt="" onError={(event) => { event.currentTarget.hidden = true }}/> 
+        {vacancy.companyLogoUrl && !logoFailed
+          ? <img src={vacancy.companyLogoUrl} alt="" onError={() => setLogoFailed(true)}/>
           : <span>{vacancy.company.trim().replace(/^[^\p{L}\p{N}]+/u, '').slice(0, 1).toLocaleUpperCase('ru-RU') || '•'}</span>}
       </div>
       <span className={`job-type ${isInternship ? 'internship' : ''}`}>{isInternship ? 'Стажировка' : 'Вакансия'}</span>

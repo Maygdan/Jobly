@@ -13,6 +13,7 @@ export default function KnowledgePage() {
   const [articleState, setArticleState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [questionState, setQuestionState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [articlePage, setArticlePage] = useState(0)
+  const [articleSlideDirection, setArticleSlideDirection] = useState<-1 | 0 | 1>(0)
   useEffect(() => {
     const controller = new AbortController()
     fetch('/api/v1/knowledge/articles', { signal: controller.signal })
@@ -34,29 +35,45 @@ export default function KnowledgePage() {
   const showArticles = contentType !== 'questions'
   const showQuestions = contentType !== 'articles'
   const articlePageCount = Math.ceil(matchingArticles.length / 4)
-  const visibleArticles = matchingArticles.slice(articlePage * 4, articlePage * 4 + 4)
-  useEffect(() => setArticlePage(0), [activeCategory, query, matchingArticles.length])
+  useEffect(() => { setArticlePage(0); setArticleSlideDirection(0) }, [activeCategory, query, matchingArticles.length])
   function moveArticlePage(direction: -1 | 1) {
-    setArticlePage((current) => articlePageCount ? (current + direction + articlePageCount) % articlePageCount : 0)
+    if (articleSlideDirection !== 0 || articlePageCount <= 1) return
+    setArticleSlideDirection(direction)
+  }
+  function finishArticleSlide() {
+    if (articleSlideDirection === 0) return
+    setArticlePage((current) => (current + articleSlideDirection + articlePageCount) % articlePageCount)
+    setArticleSlideDirection(0)
   }
 
   return <>
     <p className="jobs-eyebrow">УЧИТЕСЬ И РАСТИТЕ</p>
     <h1>База знаний</h1>
     <p className="service-lead">Короткие конспекты Jobly, полезные материалы компаний и вопросы для тренировки. Выберите тему или найдите нужное по ключевым словам.</p>
-    <label className="knowledge-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти статью, вопрос или тему" aria-label="Поиск по базе знаний"/><kbd>{articleState === 'loading' || questionState === 'loading' ? 'Загрузка…' : `${articles.length + questions.length} материалов`}</kbd></label>
-    <div className="knowledge-toolbar" aria-label="Тип материалов">
-      {[['all', 'Всё'], ['articles', 'Статьи'], ['questions', 'Задания']].map(([value, label]) => <button key={value} type="button" className={contentType === value ? 'active' : ''} aria-pressed={contentType === value} onClick={() => setContentType(value as typeof contentType)}>{label}</button>)}
+    <div className="knowledge-search-row">
+      <label className="knowledge-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти статью, вопрос или тему" aria-label="Поиск по базе знаний"/><kbd>{articleState === 'loading' || questionState === 'loading' ? 'Загрузка…' : `${articles.length + questions.length} материалов`}</kbd></label>
+      <div className="knowledge-toolbar" aria-label="Тип материалов">
+        {[['all', 'Всё'], ['articles', 'Статьи'], ['questions', 'Задания']].map(([value, label]) => <button key={value} type="button" className={contentType === value ? 'active' : ''} aria-pressed={contentType === value} onClick={() => setContentType(value as typeof contentType)}>{label}</button>)}
+      </div>
     </div>
     {showArticles && <section className="knowledge-section"><div className="knowledge-section-heading"><div><p className="jobs-eyebrow">ПОЛЕЗНЫЕ МАТЕРИАЛЫ</p><h2>Статьи и конспекты</h2></div><span>{articleState === 'ready' ? `${matchingArticles.length} из ${articles.length}` : '—'}</span></div>
       {articleState === 'ready' && articles.length > 0 && <div className="knowledge-categories" aria-label="Фильтр по теме">{categories.map((category) => <button type="button" key={category} className={activeCategory === category ? 'active' : ''} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>}
       {articleState === 'error' && <p className="service-load-error" role="alert">Не удалось загрузить статьи. Проверьте соединение с API и попробуйте обновить страницу.</p>}
       <div className="article-carousel">
-        {matchingArticles.length > 4 && <button className="article-carousel-arrow" type="button" aria-label="Предыдущие статьи" onClick={() => moveArticlePage(-1)}>‹</button>}
-        <div className="article-grid">{visibleArticles.map((article) => <article className="service-card article-card" key={article.id}><span className="article-category">{article.category}</span><h2>{article.title}</h2><p>{article.body}</p><div className="article-tags">{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{article.sourceName && <div className="article-source-row"><span>{article.sourceName}</span>{article.sourceUrl && <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer">Открыть материал <span aria-hidden="true">↗</span></a>}</div>}</article>)}</div>
-        {matchingArticles.length > 4 && <button className="article-carousel-arrow" type="button" aria-label="Следующие статьи" onClick={() => moveArticlePage(1)}>›</button>}
+        <button className="article-carousel-arrow" type="button" aria-label="Предыдущие статьи" disabled={matchingArticles.length <= 4} onClick={() => moveArticlePage(-1)}>‹</button>
+        <div className="article-carousel-viewport">
+          <div className={`article-carousel-track${articleSlideDirection ? ' is-sliding' : ''}`} style={{ transform: `translateX(${-40 - articleSlideDirection * 20}%)` }} onTransitionEnd={(event) => { if (event.target === event.currentTarget && event.propertyName === 'transform') finishArticleSlide() }}>
+            {[-2, -1, 0, 1, 2].map((offset) => {
+              const page = articlePageCount ? (articlePage + offset + articlePageCount * 2) % articlePageCount : 0
+              const pageArticles = matchingArticles.slice(page * 4, page * 4 + 4)
+              return <div className="article-carousel-slide" key={offset} aria-hidden={offset !== 0 && articleSlideDirection === 0}>
+                <div className="article-grid">{pageArticles.map((article) => <article className="service-card article-card" key={`${offset}-${article.id}`}><span className="article-category">{article.category}</span><h2>{article.title}</h2><p>{article.body}</p><div className="article-tags">{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{article.sourceName && <div className="article-source-row"><span>{article.sourceName}</span>{article.sourceUrl && <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer">Открыть материал <span aria-hidden="true">↗</span></a>}</div>}</article>)}</div>
+              </div>
+            })}
+          </div>
+        </div>        <button className="article-carousel-arrow" type="button" aria-label="Следующие статьи" disabled={matchingArticles.length <= 4} onClick={() => moveArticlePage(1)}>›</button>
       </div>
-      {articlePageCount > 1 && <p className="article-carousel-status" aria-live="polite">Подборка {articlePage + 1} из {articlePageCount}</p>}
+      {articlePageCount > 1 && <p className="article-carousel-status" aria-live="polite">Подборка {((articlePage + articleSlideDirection + articlePageCount) % articlePageCount) + 1} из {articlePageCount}</p>}
         {articleState === 'loading' && <p className="service-empty">Загружаем статьи…</p>}{articleState === 'ready' && articles.length === 0 && <p className="service-empty">Материалы скоро появятся.</p>}{articleState === 'ready' && articles.length > 0 && matchingArticles.length === 0 && <p className="service-empty">По этому запросу ничего не найдено. Измените тему или поисковую фразу.</p>}
       </section>}
     {showQuestions && <section className="knowledge-section"><div className="knowledge-section-heading"><div><p className="jobs-eyebrow">ВОПРОСЫ ИЗ СИМУЛЯЦИИ</p><h2>Тренировочные задания</h2></div><a href="/tests">Открыть симуляцию <span aria-hidden="true">→</span></a></div><div className="question-library">{matchingQuestions.map((question) => <article className="service-card library-question" key={question.id}><span className="article-category">{question.track === 'technical' ? 'Технический' : 'Общий'} · {levelNames[question.level - 1] ?? 'Уровень не указан'}</span><h3>{question.title}</h3><p>{question.body}</p></article>)}

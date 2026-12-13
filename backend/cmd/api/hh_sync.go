@@ -295,7 +295,7 @@ func storeHHVacancy(ctx context.Context, db *sql.DB, sourceID, runID int64, item
 	if err == sql.ErrNoRows {
 		err = db.QueryRowContext(ctx, `INSERT INTO companies(name,logo_url) VALUES($1,NULLIF($2,'')) RETURNING id`, item.Employer.Name, logoURL).Scan(&companyID)
 	} else if err == nil && logoURL != "" {
-		_, err = db.ExecContext(ctx, `UPDATE companies SET logo_url=$1 WHERE id=$2`, logoURL, companyID)
+		_, err = db.ExecContext(ctx, `UPDATE companies SET logo_url=COALESCE(NULLIF($1,''),logo_url) WHERE id=$2`, logoURL, companyID)
 	}
 	if err != nil {
 		return false, fmt.Errorf("save company: %w", err)

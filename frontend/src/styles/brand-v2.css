@@ -103,6 +103,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--sage); }
 .job-card { padding: 22px; transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out); }
 .job-card:hover, .service-card:hover, .article-card:hover, .library-question:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
 .company-avatar { flex: 0 0 47px; }
+.company-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
 .job-type { background: var(--mist-soft); color: var(--ink); font-size: 13px; }
 .job-type.internship, .article-card:nth-child(3n) .article-category { background: var(--sand-soft); color: var(--ink); }
 .job-company { color: var(--muted); font-size: 14px; }
@@ -171,8 +172,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--sage); }
 .faq-list { gap: 12px; }
 .faq-item { overflow: hidden; transition: box-shadow var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out); }
 .faq-item>button { min-height: 60px; color: var(--ink); font: 500 16px/1.4 var(--font-body); }
-.faq-item>button b { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; color: var(--sage); transition: transform var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out); }
-.faq-item.is-open>button b { transform: rotate(45deg); background: var(--mist-soft); }
+.faq-item>button b { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border: 0; border-radius: 0; background: transparent; color: var(--sage); }
+.faq-chevron i { display: block; width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(-2px) rotate(-45deg); transition: transform 280ms cubic-bezier(.2,.7,.25,1); }
+.faq-item.is-open .faq-chevron i { transform: translateY(-2px) rotate(45deg); }
 .faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-slow) var(--ease-in-out); }
 .faq-item.is-open .faq-answer { grid-template-rows: 1fr; }
 .faq-answer>div { overflow: hidden; }
@@ -287,18 +289,32 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--sage); }
 
 /* Article carousel: keep four readable cards in view and cycle by whole pages. */
 .article-carousel { display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; align-items: center; gap: 12px; margin-top: 16px; }
-.article-carousel .article-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 0; }
+.article-carousel-viewport { min-width: 0; width: 100%; overflow: hidden; }
+.article-carousel-track { display: flex; width: 500%; transform: translateX(-40%); }
+.article-carousel-track.is-sliding { transition: transform 420ms cubic-bezier(.22,.75,.25,1); }
+.article-carousel-slide { flex: 0 0 20%; min-width: 0; }
+.article-carousel .article-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 0; }
 .article-carousel-arrow { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--sage); font-size: 25px; line-height: 1; cursor: pointer; }
 .article-carousel-arrow:hover { background: var(--sage-soft); }
+.article-carousel-arrow:disabled { visibility: hidden; cursor: default; }
 .article-carousel-status { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
-.faq-chevron { display: inline-flex; min-width: 24px; justify-content: center; font-size: 22px !important; font-weight: 500 !important; line-height: 1; transition: transform 160ms ease; }
-.faq-item.is-open .faq-chevron { transform: rotate(0deg); }
-.faq-item:not(.is-open) .faq-chevron { transform: rotate(0deg); }
+.faq-chevron { display: inline-grid; min-width: 30px; justify-content: center; font-size: 22px !important; font-weight: 500 !important; line-height: 1; }
+.faq-answer { transition: grid-template-rows 360ms cubic-bezier(.2,.7,.25,1); }
+.faq-answer>div { opacity: 0; transform: translateY(-5px); transition: opacity 220ms ease, transform 300ms cubic-bezier(.2,.7,.25,1); }
+.faq-item.is-open .faq-answer>div { opacity: 1; transform: translateY(0); }
 form textarea, .feedback-form textarea, .practice-answer-form textarea, .resume-form textarea, .preference-answer textarea { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; resize: none !important; overflow: hidden; }
 .simulation-controls select { min-width: 0; }
-@media (max-width: 1100px) { .article-carousel .article-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.knowledge-search-row { display: flex; align-items: stretch; gap: 16px; width: 100%; margin: 28px 0 21px; }
+.knowledge-search-row .knowledge-search { flex: 1 1 auto; width: auto; max-width: none; min-width: 0; min-height: 72px; height: auto; margin: 0; }
+.knowledge-search-row .knowledge-toolbar { flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; gap: 5px; width: auto; max-width: none; min-height: 72px; padding: 6px; }
+.knowledge-search-row .knowledge-toolbar button { min-height: 54px; padding: 12px 20px; font-size: 14px; }
 @media (max-width: 650px) {
+  .knowledge-search-row { flex-direction: column; gap: 10px; }
+  .knowledge-search-row .knowledge-search { min-height: 56px; }
+  .knowledge-search-row .knowledge-toolbar { width: 100%; min-height: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .knowledge-search-row .knowledge-toolbar button { min-height: 44px; padding: 9px 7px; font-size: 13px; }
   .article-carousel { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 7px; }
   .article-carousel .article-grid { grid-template-columns: 1fr; }
+  .article-carousel-track.is-sliding { transition-duration: 360ms; }
   .article-carousel-arrow { width: 36px; height: 36px; }
 }
