@@ -8,7 +8,7 @@ COPY cmd ./cmd
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/jobly-api ./cmd/api
 
 FROM alpine:3.22
-RUN apk add --no-cache ca-certificates \
+RUN apk add --no-cache ca-certificates poppler-utils antiword \
     && addgroup -S app && adduser -S -G app app \
     && mkdir -p /app/uploads/resumes \
     && chown -R app:app /app/uploads

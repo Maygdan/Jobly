@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Vacancy, VacancyFilters } from '../../types'
-
-const PAGE_SIZE = 8
+import { createVacancyQuery, vacanciesHaveNextPage, visibleVacancies } from './vacancyQuery'
 
 const initialFilters: VacancyFilters = {
   q: '',
@@ -13,6 +12,7 @@ const initialFilters: VacancyFilters = {
   employment: '',
   salaryMin: '',
   salaryMax: '',
+  preferences: false,
 }
 
 export function useVacancies() {
@@ -23,6 +23,18 @@ export function useVacancies() {
   const [refresh, setRefresh] = useState(0)
   const [page, setPage] = useState(0)
   const [hasNextPage, setHasNextPage] = useState(false)
+  const [preferenceName, setPreferenceName] = useState('Предпочтения')
+
+  useEffect(() => {
+    const refreshPreferences = () => {
+      fetch('/api/v1/preferences').then(r => r.ok ? r.json() as Promise<{enabled:boolean;name?:string}> : null).then(value => {
+        if (value) { setFilters(current => ({ ...current, preferences: value.enabled })); setPreferenceName(value.name || 'Предпочтения') }
+      }).catch(() => undefined)
+    }
+    refreshPreferences()
+    window.addEventListener('jobly-preferences-updated', refreshPreferences)
+    return () => window.removeEventListener('jobly-preferences-updated', refreshPreferences)
+  }, [])
 
   useEffect(() => {
     if (filters.salaryMin && filters.salaryMax && Number(filters.salaryMin) > Number(filters.salaryMax)) {
@@ -33,19 +45,7 @@ export function useVacancies() {
     }
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
-      const params = new URLSearchParams({
-        limit: String(PAGE_SIZE + 1),
-        offset: String(page * PAGE_SIZE),
-        q: filters.q,
-        location: filters.location,
-        sort: filters.sort,
-      })
-      if (filters.kind) params.set('kind', filters.kind)
-      if (filters.remote) params.set('remote', 'true')
-      if (filters.experience) params.set('experience', filters.experience)
-      if (filters.employment) params.set('employment', filters.employment)
-      if (filters.salaryMin) params.set('salary_min', filters.salaryMin)
-      if (filters.salaryMax) params.set('salary_max', filters.salaryMax)
+      const params = createVacancyQuery(filters, page)
 
       setStatus('loading')
       fetch(`/api/v1/vacancies?${params}`, { signal: controller.signal })
@@ -54,8 +54,8 @@ export function useVacancies() {
           return response.json() as Promise<Vacancy[]>
         })
         .then((items) => {
-          setHasNextPage(items.length > PAGE_SIZE)
-          setVacancies(items.slice(0, PAGE_SIZE))
+          setHasNextPage(vacanciesHaveNextPage(items))
+          setVacancies(visibleVacancies(items))
           setStatus('ready')
         })
         .catch((error: Error) => {
@@ -72,6 +72,9 @@ export function useVacancies() {
   function updateFilter<K extends keyof VacancyFilters>(key: K, value: VacancyFilters[K]) {
     setPage(0)
     setFilters((current) => ({ ...current, [key]: value }))
+    if (key === 'preferences') {
+      void fetch('/api/v1/preferences', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: value }) })
+    }
   }
 
   function resetFilters() {
@@ -94,6 +97,7 @@ export function useVacancies() {
     page,
     setPage,
     hasNextPage,
+    preferenceName,
     reload,
   }
 }

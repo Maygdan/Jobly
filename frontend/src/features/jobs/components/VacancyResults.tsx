@@ -13,7 +13,10 @@ type Props = {
 
 export default function VacancyResults({ vacancies, status, view, reload, page, setPage, hasNextPage }: Props) {
   return <section className={`vacancy-results ${view === 'list' ? 'list-view' : 'grid-view'}`} aria-live="polite">
-    {status === 'loading' && <div className="results-message">Ищем подходящие предложения…</div>}
+    {status === 'loading' && Array.from({ length: 4 }, (_, index) => <div className="vacancy-skeleton" key={`vacancy-skeleton-${index}`} role="status" aria-label="Загружаем вакансию">
+      <span className="skeleton skeleton-avatar"/><span className="skeleton skeleton-line short"/><span className="skeleton skeleton-line medium"/><span className="skeleton skeleton-line long"/><span className="skeleton skeleton-line long"/>
+      <div className="skeleton-meta"><span className="skeleton"/><span className="skeleton"/><span className="skeleton"/></div>
+    </div>)}
     {status === 'error' && <div className="results-message error-state">
       <strong>Не получилось загрузить вакансии</strong>
       <p>Проверьте, что API и база данных запущены.</p>

@@ -8,9 +8,10 @@ type Props = {
   resetFilters: () => void
   view: 'grid' | 'list'
   setView: (view: 'grid' | 'list') => void
+  preferenceName?: string
 }
 
-export default function VacancyToolbar({ count, status, filters, updateFilter, resetFilters, view, setView }: Props) {
+export default function VacancyToolbar({ count, status, filters, updateFilter, resetFilters, view, setView, preferenceName = 'Предпочтения' }: Props) {
   return <div id="vacancies" className="results-heading">
     <div>
       <p className="jobs-eyebrow">ВАША ЛЕНТА</p>
@@ -28,6 +29,10 @@ export default function VacancyToolbar({ count, status, filters, updateFilter, r
       <label className="remote-filter">
         <input type="checkbox" checked={filters.remote} onChange={(event) => updateFilter('remote', event.target.checked)}/>
         Удалённо
+      </label>
+      <label className="remote-filter preference-filter">
+        <input type="checkbox" checked={filters.preferences} onChange={(event) => updateFilter('preferences', event.target.checked)}/>
+        {preferenceName}
       </label>
       <label className="sort-control">Сначала
         <select value={filters.sort} onChange={(event) => updateFilter('sort', event.target.value)}>

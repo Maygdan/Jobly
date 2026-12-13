@@ -161,15 +161,15 @@ func (s *server) answerSimulationQuestion(w http.ResponseWriter, r *http.Request
 
 func(s *server)pauseSimulationAttempt(w http.ResponseWriter,r *http.Request){s.setSimulationPause(w,r,true)}
 func(s *server)resumeSimulationAttempt(w http.ResponseWriter,r *http.Request){s.setSimulationPause(w,r,false)}
-func(s *server)setSimulationPause(w http.ResponseWriter,r *http.Request,pause bool){id,err:=parseAttemptID(r);if err!=nil{writeJSON(w,400,map[string]string{"error":"Некорректная попытка"});return};user,_:=s.sessionUser(r);next:="active";if pause{next="paused"};var result sql.Result;if pause{result,err=s.db.ExecContext(r.Context(),`UPDATE simulation_attempts SET status='paused',paused_at=now(),question_started_at=NULL WHERE id=$1 AND user_id=$2 AND status='active'`,id,user.ID)}else{result,err=s.db.ExecContext(r.Context(),`UPDATE simulation_attempts SET started_at=started_at+(now()-paused_at),status='active',paused_at=NULL,question_started_at=now() WHERE id=$1 AND user_id=$2 AND status='paused'`,id,user.ID)};if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось изменить состояние симуляции"});return};n,_:=result.RowsAffected();if n==0{writeJSON(w,409,map[string]string{"error":"Попытка не найдена или уже завершена"});return};writeJSON(w,200,map[string]string{"status":next})}
+func(s *server)setSimulationPause(w http.ResponseWriter,r *http.Request,pause bool){id,err:=parseAttemptID(r);if err!=nil{writeJSON(w,400,map[string]string{"error":"Некорректная попытка"});return};user,_:=s.sessionUser(r);next:="active";if pause{next="paused"};var result sql.Result;if pause{result,err=s.db.ExecContext(r.Context(),`UPDATE simulation_attempts SET status='paused',paused_at=now(),question_started_at=NULL WHERE id=$1 AND user_id=$2 AND status='active'`,id,user.ID)}else{result,err=s.db.ExecContext(r.Context(),`UPDATE simulation_attempts SET started_at=now(),status='active',paused_at=NULL,question_started_at=now() WHERE id=$1 AND user_id=$2 AND status='paused'`,id,user.ID)};if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось изменить состояние симуляции"});return};n,_:=result.RowsAffected();if n==0{writeJSON(w,409,map[string]string{"error":"Попытка не найдена или уже завершена"});return};writeJSON(w,200,map[string]string{"status":next})}
 
-func(s *server)interruptSimulationAttempt(w http.ResponseWriter,r *http.Request){id,err:=parseAttemptID(r);if err!=nil{writeJSON(w,400,map[string]string{"error":"Некорректная попытка"});return};user,_:=s.sessionUser(r);tx,err:=s.db.BeginTx(r.Context(),nil);if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось поставить симуляцию на паузу"});return};defer tx.Rollback();var mode,state string;var index int;err=tx.QueryRowContext(r.Context(),`SELECT mode,status,question_index FROM simulation_attempts WHERE id=$1 AND user_id=$2 FOR UPDATE`,id,user.ID).Scan(&mode,&state,&index);if err!=nil{writeJSON(w,404,map[string]string{"error":"Попытка не найдена"});return};if state!="active"{writeJSON(w,200,map[string]string{"status":state});return};if mode=="blitz"{_,err=tx.ExecContext(r.Context(),`UPDATE simulation_attempt_questions SET answered_at=now(),selected_index=NULL,is_correct=false,points=0,skipped=true WHERE attempt_id=$1 AND position=$2`,id,index+1);if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось пропустить вопрос"});return};var total int;_ = tx.QueryRowContext(r.Context(),`SELECT count(*) FROM simulation_attempt_questions WHERE attempt_id=$1`,id).Scan(&total);index++;state="active";if index>=total{state="completed"}else{state="paused"}}else{state="paused"};_,err=tx.ExecContext(r.Context(),`UPDATE simulation_attempts SET question_index=$2,status=$3,paused_at=CASE WHEN $3='paused' THEN now() ELSE NULL END,question_started_at=NULL,completed_at=CASE WHEN $3='completed' THEN now() ELSE NULL END WHERE id=$1`,id,index,state);if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось обновить симуляцию"});return};if err=tx.Commit();err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось сохранить состояние"});return};writeJSON(w,200,map[string]string{"status":state})}
+func(s *server)interruptSimulationAttempt(w http.ResponseWriter,r *http.Request){id,err:=parseAttemptID(r);if err!=nil{writeJSON(w,400,map[string]string{"error":"Некорректная попытка"});return};user,_:=s.sessionUser(r);tx,err:=s.db.BeginTx(r.Context(),nil);if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось поставить симуляцию на паузу"});return};defer tx.Rollback();var mode,state string;var index int;err=tx.QueryRowContext(r.Context(),`SELECT mode,status,question_index FROM simulation_attempts WHERE id=$1 AND user_id=$2 FOR UPDATE`,id,user.ID).Scan(&mode,&state,&index);if err!=nil{writeJSON(w,404,map[string]string{"error":"Попытка не найдена"});return};if state!="active"{writeJSON(w,200,map[string]string{"status":state});return};_,err=tx.ExecContext(r.Context(),`UPDATE simulation_attempt_questions SET answered_at=now(),selected_index=NULL,is_correct=false,points=0,skipped=true WHERE attempt_id=$1 AND position=$2`,id,index+1);if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось пропустить вопрос"});return};var total int;_ = tx.QueryRowContext(r.Context(),`SELECT count(*) FROM simulation_attempt_questions WHERE attempt_id=$1`,id).Scan(&total);index++;if index>=total{state="completed"}else{state="paused"};_,err=tx.ExecContext(r.Context(),`UPDATE simulation_attempts SET question_index=$2,status=$3::varchar,paused_at=CASE WHEN $3::varchar='paused' THEN now() ELSE NULL END,question_started_at=NULL,completed_at=CASE WHEN $3::varchar='completed' THEN now() ELSE NULL END WHERE id=$1`,id,index,state);if err!=nil{log.Printf("interrupt simulation update failed: %v",err);writeJSON(w,500,map[string]string{"error":"Не удалось обновить симуляцию"});return};if err=tx.Commit();err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось сохранить состояние"});return};writeJSON(w,200,map[string]string{"status":state})}
 
 func (s *server) listSimulationAttempts(w http.ResponseWriter,r *http.Request){user,err:=s.sessionUser(r);if err!=nil{writeJSON(w,401,map[string]string{"error":"Authentication required"});return};rows,err:=s.db.QueryContext(r.Context(),`SELECT id,mode,track,role,level,score,status,started_at FROM simulation_attempts WHERE user_id=$1 ORDER BY started_at DESC LIMIT 50`,user.ID);if err!=nil{writeJSON(w,500,map[string]string{"error":"Не удалось загрузить историю"});return};defer rows.Close();items:=[]map[string]any{};for rows.Next(){var mode,track,role,state string;var id int64;var level,score int;var started time.Time;if err:=rows.Scan(&id,&mode,&track,&role,&level,&score,&state,&started);err!=nil{continue};items=append(items,map[string]any{"id":id,"mode":mode,"track":track,"role":role,"level":level,"score":score,"status":state,"startedAt":started})};writeJSON(w,200,items)}
 
 func (s *server) listSimulationArticles(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
-	rows, err := s.db.QueryContext(r.Context(), `SELECT id,category,title,body,tags,source_name,source_url FROM simulation_articles WHERE $1='' OR title ILIKE '%'||$1||'%' OR body ILIKE '%'||$1||'%' OR COALESCE(source_name,'') ILIKE '%'||$1||'%' OR $1=ANY(tags) ORDER BY category,title`, q)
+	rows, err := s.db.QueryContext(r.Context(), `SELECT id,category,title,body,to_json(tags),source_name,source_url FROM simulation_articles WHERE $1='' OR title ILIKE '%'||$1||'%' OR body ILIKE '%'||$1||'%' OR COALESCE(source_name,'') ILIKE '%'||$1||'%' OR $1=ANY(tags) ORDER BY category,title`, q)
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": "Не удалось загрузить материалы"})
 		return
@@ -188,11 +188,22 @@ func (s *server) listSimulationArticles(w http.ResponseWriter, r *http.Request) 
 	for rows.Next() {
 		var item article
 		var sourceName, sourceURL sql.NullString
-		if rows.Scan(&item.ID, &item.Category, &item.Title, &item.Body, &item.Tags, &sourceName, &sourceURL) == nil {
-			if sourceName.Valid { item.SourceName = sourceName.String }
-			if sourceURL.Valid { item.SourceURL = sourceURL.String }
-			items = append(items, item)
+		var encodedTags []byte
+		if err := rows.Scan(&item.ID, &item.Category, &item.Title, &item.Body, &encodedTags, &sourceName, &sourceURL); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not read knowledge articles"})
+			return
 		}
+		if err := json.Unmarshal(encodedTags, &item.Tags); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not read article tags"})
+			return
+		}
+		if sourceName.Valid { item.SourceName = sourceName.String }
+		if sourceURL.Valid { item.SourceURL = sourceURL.String }
+		items = append(items, item)
+	}
+	if err := rows.Err(); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not read knowledge articles"})
+		return
 	}
 	writeJSON(w, 200, items)
 }

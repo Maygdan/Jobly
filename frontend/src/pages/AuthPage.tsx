@@ -16,6 +16,7 @@ export default function AuthPage({ mode: initialMode, nextPath }: Props) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [forgot, setForgot] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [canResendVerification, setCanResendVerification] = useState(false)
   const [notice, setNotice] = useState('')
   const [providers, setProviders] = useState<Record<string, boolean>>({})
@@ -115,14 +116,14 @@ export default function AuthPage({ mode: initialMode, nextPath }: Props) {
                 <input name="email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={255}/>
               </label>
               {!forgot && <label>Пароль
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  placeholder="Не менее 8 символов"
-                  required
-                  minLength={8}
-                />
+                <span className="auth-password-control"><input
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    placeholder="Не менее 8 символов"
+                    required
+                    minLength={8}
+                  /><button type="button" className="auth-password-toggle" aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'} aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Скрыть' : 'Показать'}</button></span>
               </label>}
               {error && <p className="auth-error" role="alert">{error}</p>}
               {notice && <p className="auth-notice" role="status">{notice}</p>}

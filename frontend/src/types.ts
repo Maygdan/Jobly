@@ -26,6 +26,7 @@ export type VacancyFilters = {
   employment: string
   salaryMin: string
   salaryMax: string
+  preferences: boolean
 }
 
 export type WorkspaceTab = 'vacancies' | 'resume' | 'preparation'

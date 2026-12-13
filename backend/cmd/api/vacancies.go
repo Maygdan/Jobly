@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"database/sql"
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -58,6 +60,16 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 	remote := r.URL.Query().Get("remote") == "true"
 	experience := strings.TrimSpace(r.URL.Query().Get("experience"))
 	employmentForm := strings.TrimSpace(r.URL.Query().Get("employment"))
+	usePreferences := r.URL.Query().Get("preferences") == "true"
+	var preferenceTerms []string
+	var preferenceProfile jobProfile
+	if usePreferences {
+		user, authErr := s.sessionUser(r)
+		if authErr != nil { writeJSON(w,http.StatusUnauthorized,map[string]string{"error":"Sign-in required"}); return }
+		var raw []byte
+		if err:=s.db.QueryRowContext(r.Context(),`SELECT profile FROM user_job_preferences WHERE user_id=$1`,user.ID).Scan(&raw); err!=nil && !errors.Is(err,sql.ErrNoRows) { writeJSON(w,http.StatusInternalServerError,map[string]string{"error":"Could not load preferences"});return }
+		if len(raw)>0 && json.Unmarshal(raw,&preferenceProfile)==nil { preferenceTerms=preferenceProfile.SearchTerms }
+	}
 	var salaryMin, salaryMax *float64
 	for key, target := range map[string]**float64{"salary_min": &salaryMin, "salary_max": &salaryMax} {
 		if raw := strings.TrimSpace(r.URL.Query().Get(key)); raw != "" {
@@ -72,6 +84,11 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 	if salaryMin != nil && salaryMax != nil && *salaryMin > *salaryMax {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "salary_min cannot exceed salary_max"})
 		return
+	}
+	if usePreferences {
+		if location == "" && len(preferenceProfile.Locations)>0 { location=preferenceProfile.Locations[0] }
+		if preferenceProfile.RemoteOnly { remote=true }
+		if salaryMin==nil && preferenceProfile.SalaryMin>0 { value:=float64(preferenceProfile.SalaryMin);salaryMin=&value }
 	}
 
 	order := "v.published_at DESC NULLS LAST, v.id DESC"
@@ -96,8 +113,12 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 		AND ($6 = '' OR COALESCE(v.employment_form,'') = $6)
 		AND ($7::numeric IS NULL OR (v.currency = 'RUR' AND COALESCE(v.salary_to,v.salary_from) >= $7))
 		AND ($8::numeric IS NULL OR (v.currency = 'RUR' AND COALESCE(v.salary_from,v.salary_to) <= $8))
-		ORDER BY ` + order + ` LIMIT $9 OFFSET $10`
-	rows, err := s.db.QueryContext(r.Context(), query, queryText, kind, location, remote, experience, employmentForm, salaryMin, salaryMax, limit, offset)
+		AND (NOT $9::boolean OR (cardinality($10::text[]) > 0 AND EXISTS (
+		  SELECT 1 FROM unnest($10::text[]) term
+		  WHERE (v.title || ' ' || c.name || ' ' || COALESCE(v.description,'') || ' ' || COALESCE(v.requirements,'')) ILIKE '%' || term || '%'
+		)))
+		ORDER BY ` + order + ` LIMIT $11 OFFSET $12`
+	rows, err := s.db.QueryContext(r.Context(), query, queryText, kind, location, remote, experience, employmentForm, salaryMin, salaryMax, usePreferences, preferenceTerms, limit, offset)
 	if err != nil {
 		log.Printf("list vacancies: %v", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not load vacancies"})

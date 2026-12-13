@@ -27,6 +27,7 @@ export default function JobsPage({ tab, user }: Props) {
     page,
     setPage,
     hasNextPage,
+    preferenceName,
     reload,
   } = useVacancies()
 
@@ -58,6 +59,7 @@ export default function JobsPage({ tab, user }: Props) {
           resetFilters={resetFilters}
           view={view}
           setView={setView}
+          preferenceName={preferenceName}
         />
         <VacancyResults vacancies={vacancies} status={status} view={view} reload={reload} page={page} setPage={setPage} hasNextPage={hasNextPage}/>
       </>}
