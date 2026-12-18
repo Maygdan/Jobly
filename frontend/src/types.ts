@@ -32,7 +32,7 @@ export type VacancyFilters = {
   favoritesOnly: boolean
 }
 
-export type WorkspaceTab = 'vacancies' | 'resume' | 'preparation'
+export type WorkspaceTab = 'vacancies' | 'resume'
 
 export type AuthUser = {
   id: number

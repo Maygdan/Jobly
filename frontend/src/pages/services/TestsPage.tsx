@@ -5,7 +5,7 @@ type Attempt = { attemptId: number; mode: 'standard' | 'blitz'; track: string; s
 type History = { id: number; mode: string; track: string; role: string; level: number; score: number; status: string; startedAt: string }
 const levels = ['Начинающий', 'Базовый', 'Уверенный', 'Продвинутый', 'Эксперт']
 
-export default function TestsPage() {
+export default function TestsPage({ embedded = false }: { embedded?: boolean }) {
   const [track, setTrack] = useState('technical')
   const [role, setRole] = useState('backend-go')
   const [level, setLevel] = useState(1)
@@ -121,9 +121,7 @@ export default function TestsPage() {
   }
 
   return <>
-    <p className="jobs-eyebrow">ТРЕНАЖЁР СОБЕСЕДОВАНИЙ</p>
-    <h1>Симуляция</h1>
-    <p className="service-lead">Пройдите обычный раунд, блиц-цепочку или обе части подряд. Результаты сохраняются в вашем аккаунте.</p>
+    {!embedded && <><p className="jobs-eyebrow">ТРЕНАЖЁР СОБЕСЕДОВАНИЙ</p><h1>Симуляция</h1><p className="service-lead">Пройдите обычный раунд, блиц-цепочку или обе части подряд. Результаты сохраняются в вашем аккаунте.</p></>}
 
     {!attempt && <>
       <section className="service-card simulation-setup">

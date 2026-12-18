@@ -127,6 +127,7 @@ export default function ResumeTab() {
       {message && <p className="resume-message" role="status">{message}</p>}
     </form>
 
+    <div className="resume-panels-grid">
     <section className="resume-files">
       <div><h2>Файл резюме</h2><p>PDF, DOC, DOCX или Markdown (MD), до 12 МБ.</p></div>
       <form className="resume-upload" onSubmit={upload}>
@@ -148,5 +149,6 @@ export default function ResumeTab() {
         <label className="preference-toggle"><input type="checkbox" checked={preferences.enabled} onChange={event => void savePreferences({enabled:event.target.checked})}/> Включить подбор «{preferences.name}» на главной</label>
       </div>}
     </section>
+    </div>
   </section>
 }

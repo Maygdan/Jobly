@@ -10,6 +10,19 @@ type Props = {
 function safeReturnPath(path: string | null | undefined) {
   return path?.startsWith('/') && !path.startsWith('//') ? path : '/'
 }
+async function readAuthResponse(response: Response): Promise<Record<string, any>> {
+  const body = await response.text()
+  if (!body.trim()) return {}
+  try {
+    const parsed: unknown = JSON.parse(body)
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, any>
+    }
+  } catch {
+    // The proxy may return an HTML error page when the backend is offline.
+  }
+  throw new Error('\u0421\u0435\u0440\u0432\u0435\u0440 \u0432\u0435\u0440\u043d\u0443\u043b \u043d\u0435\u043e\u0436\u0438\u0434\u0430\u043d\u043d\u044b\u0439 \u043e\u0442\u0432\u0435\u0442. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435, \u0447\u0442\u043e backend \u0437\u0430\u043f\u0443\u0449\u0435\u043d.')
+}
 
 export default function AuthPage({ mode: initialMode, nextPath }: Props) {
   const [mode, setMode] = useState(initialMode)
@@ -49,12 +62,15 @@ export default function AuthPage({ mode: initialMode, nextPath }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       })
-      const result = await response.json()
+      const result = await readAuthResponse(response)
       if (!response.ok) { if (response.status === 403 && mode === 'login') setCanResendVerification(true); throw new Error(result.error || 'Не удалось выполнить запрос') }
       if (result.verificationRequired) { setNotice('Аккаунт создан. Проверьте почту и подтвердите адрес по ссылке из письма.'); return }
       window.location.assign(returnTo)
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Проверьте подключение к серверу')
+      setShowPassword(false)
+      setError(requestError instanceof TypeError
+        ? '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u0432\u044f\u0437\u0430\u0442\u044c\u0441\u044f \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043e\u043c. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435 \u043f\u043e\u043f\u044b\u0442\u043a\u0443.'
+        : requestError instanceof Error ? requestError.message : '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u0437\u0430\u043f\u0440\u043e\u0441.')
     } finally {
       setBusy(false)
     }

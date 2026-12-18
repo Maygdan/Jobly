@@ -3,7 +3,6 @@ import type { WorkspaceTab } from '../../types'
 const tabs: Array<{ id: WorkspaceTab; href: string; label: string }> = [
   { id: 'vacancies', href: '/', label: 'Вакансии' },
   { id: 'resume', href: '/?tab=resume', label: 'Моё резюме' },
-  { id: 'preparation', href: '/?tab=preparation', label: 'Подготовка' },
 ]
 
 export default function WorkspaceTabs({ activeTab }: { activeTab: WorkspaceTab }) {

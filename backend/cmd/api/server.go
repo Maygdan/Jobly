@@ -26,6 +26,8 @@ func (s *server) routes() *http.ServeMux {
 	mux.Handle("PATCH /api/v1/preferences", s.requireAuth(s.updatePreferences))
 	mux.Handle("POST /api/v1/preferences/chat", s.requireAuth(s.chatPreferences))
 	mux.Handle("POST /api/v1/assistant/preparation", s.requireAuth(s.preparationAssistant))
+	mux.Handle("GET /api/v1/preparation/codewars", s.requireAuth(s.listCodewarsChallenges))
+	mux.Handle("POST /api/v1/preparation/codewars/execute", s.requireAuth(s.executeCodewarsSubmission))
 	mux.Handle("POST /api/v1/assistant/practice/sessions", s.requireAuth(s.startPracticeSession))
 	mux.Handle("GET /api/v1/assistant/practice/sessions", s.requireAuth(s.listPracticeSessions))
 	mux.Handle("GET /api/v1/assistant/practice/sessions/{sessionID}", s.requireAuth(s.getPracticeSession))

@@ -13,10 +13,10 @@ type AuthState =
   | { status: 'error' }
   | { status: 'allowed'; user: AuthUser }
 
-const servicePaths = new Set(['/knowledge', '/tests', '/faq', '/problem', '/support'])
+const servicePaths = new Set(['/knowledge', '/preparation', '/practice', '/tests', '/faq', '/problem', '/support'])
 
 function getWorkspaceTab(path: string | null): WorkspaceTab {
-  return path === 'resume' || path === 'preparation' ? path : 'vacancies'
+  return path === 'resume' ? 'resume' : 'vacancies'
 }
 
 export default function App() {
@@ -64,6 +64,14 @@ export default function App() {
   }
   if (auth.status === 'denied') return <AuthPage mode="login" nextPath={requestedPath}/>
   if (auth.status === 'error') return <AccessStatus retry={() => window.location.reload()}/>
+  if (pathname === '/tests' || pathname === '/practice') {
+    window.history.replaceState({}, '', pathname === '/tests' ? '/preparation?mode=tests' : '/preparation')
+    return <SiteSection path="/preparation" user={auth.user}/>
+  }
+  if (pathname === '/' && new URLSearchParams(window.location.search).get('tab') === 'preparation') {
+    window.history.replaceState({}, '', '/preparation')
+    return <SiteSection path="/preparation" user={auth.user}/>
+  }
   if (servicePaths.has(pathname)) {
     return <SiteSection path={pathname} user={auth.user}/>
   }

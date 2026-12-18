@@ -297,7 +297,11 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--sage); }
 .article-carousel-arrow { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--sage); font-size: 25px; line-height: 1; cursor: pointer; }
 .article-carousel-arrow:hover { background: var(--sage-soft); }
 .article-carousel-arrow:disabled { visibility: hidden; cursor: default; }
-.article-carousel-status { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+.article-carousel-pagination { display: grid; grid-template-columns: repeat(5, 12px); justify-content: center; align-items: center; gap: 12px; min-height: 28px; margin: 10px auto 0; }
+.article-carousel-dot { width: 9px; height: 9px; justify-self: center; padding: 0; border: 0; border-radius: 50%; background: #c9ccc7; cursor: pointer; transition: width 220ms ease, height 220ms ease, background-color 220ms ease, transform 220ms ease; }
+.article-carousel-dot:hover { background: var(--sage); transform: scale(1.2); }
+.article-carousel-dot.active { width: 12px; height: 12px; background: var(--sage); }
+.article-carousel-dot:disabled { cursor: default; }
 .faq-chevron { display: inline-grid; min-width: 30px; justify-content: center; font-size: 22px !important; font-weight: 500 !important; line-height: 1; }
 .faq-answer { transition: grid-template-rows 360ms cubic-bezier(.2,.7,.25,1); }
 .faq-answer>div { opacity: 0; transform: translateY(-5px); transition: opacity 220ms ease, transform 300ms cubic-bezier(.2,.7,.25,1); }

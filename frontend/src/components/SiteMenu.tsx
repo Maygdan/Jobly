@@ -3,7 +3,7 @@ import { useLayoutEffect, useState } from 'react'
 const sections = [
   { href: '/', icon: 'home', title: 'Главная' },
   { href: '/knowledge', icon: 'book', title: 'База знаний' },
-  { href: '/tests', icon: 'check', title: 'Симуляция' },
+  { href: '/preparation', icon: 'check', title: 'Подготовка' },
   { href: '/faq', icon: 'help', title: 'FAQ' },
   { href: '/support', icon: 'heart', title: 'Обратная связь' },
 ]
@@ -35,10 +35,10 @@ export default function SiteMenu() {
   return <aside className={`site-sidebar${expanded ? ' is-expanded' : ' is-collapsed'}`} aria-label="Навигация сайта">
     <div className="sidebar-brand-row">
       <button type="button" className="sidebar-toggle" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? 'Свернуть меню до иконок' : 'Развернуть меню с названиями'} aria-expanded={expanded} title={expanded ? 'Свернуть меню' : 'Развернуть меню'}><Icon name={expanded ? 'collapse' : 'expand'}/></button>
-      <div className="sidebar-wordmark" aria-label="obly"><span className="sidebar-monogram">J</span><span className="sidebar-brand-name">jobly<span className="sidebar-brand-dot">.</span></span></div>
+      <div className="sidebar-wordmark" aria-label="Jobly"><span className="sidebar-brand-name"><span className="sidebar-brand-initial">J</span><span className="sidebar-brand-rest">obly</span><span className="sidebar-brand-dot">.</span></span></div>
     </div>
     {expanded && <p className="sidebar-caption">ВАШЕ ПРОСТРАНСТВО</p>}
-    <nav className="sidebar-nav">{sections.map((item) => <a key={item.href} className={currentPath === item.href ? 'drawer-link active' : 'drawer-link'} href={item.href} title={expanded ? undefined : item.title} aria-label={item.title}><span><Icon name={item.icon}/></span><span className="drawer-title">{item.title}</span></a>)}</nav>
+    <nav className="sidebar-nav">{sections.map((item) => <a key={item.href} className={(currentPath === item.href || ['/practice', '/tests'].includes(currentPath) && item.href === '/preparation') ? 'drawer-link active' : 'drawer-link'} href={item.href} title={expanded ? undefined : item.title} aria-label={item.title}><span><Icon name={item.icon}/></span><span className="drawer-title">{item.title}</span></a>)}</nav>
     <div className="sidebar-bottom"><span className="status-dot"/><span className="sidebar-footer-text">Jobly · учебный проект</span></div>
   </aside>
 }

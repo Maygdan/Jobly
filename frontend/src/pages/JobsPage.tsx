@@ -5,7 +5,6 @@ import SearchPanel from '../features/jobs/components/SearchPanel'
 import VacancyResults from '../features/jobs/components/VacancyResults'
 import VacancyToolbar from '../features/jobs/components/VacancyToolbar'
 import { useVacancies } from '../features/jobs/useVacancies'
-import PreparationTab from '../features/workspace/PreparationTab'
 import ResumeTab from '../features/workspace/ResumeTab'
 import WorkspaceTabs from '../features/workspace/WorkspaceTabs'
 import type { AuthUser, WorkspaceTab } from '../types'
@@ -67,7 +66,6 @@ export default function JobsPage({ tab, user }: Props) {
       </>}
 
       {tab === 'resume' && <ResumeTab/>}
-      {tab === 'preparation' && <PreparationTab/>}
     </main>
     <ProjectFooter/>
   </div>

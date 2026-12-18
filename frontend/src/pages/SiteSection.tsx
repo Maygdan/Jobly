@@ -2,12 +2,14 @@ import ServiceLayout from '../components/ServiceLayout'
 import FaqPage from './services/FaqPage'
 import FeedbackPage from './services/FeedbackPage'
 import KnowledgePage from './services/KnowledgePage'
-import TestsPage from './services/TestsPage'
+import PracticeHubPage from './services/PracticeHubPage'
 import type { AuthUser } from '../types'
 
 const sectionTitles: Record<string, string> = {
   '/knowledge': 'База знаний',
-  '/tests': 'Симуляция',
+  '/preparation': 'Подготовка',
+  '/practice': 'Подготовка',
+  '/tests': 'Подготовка',
   '/faq': 'FAQ',
   '/problem': 'Обратная связь',
   '/support': 'Обратная связь',
@@ -16,7 +18,9 @@ const sectionTitles: Record<string, string> = {
 function getContent(path: string) {
   switch (path) {
     case '/knowledge': return <KnowledgePage/>
-    case '/tests': return <TestsPage/>
+    case '/preparation': return <PracticeHubPage initialMode={new URLSearchParams(window.location.search).get('mode') === 'tests' ? 'simulation' : 'preparation'}/>
+    case '/practice': return <PracticeHubPage/>
+    case '/tests': return <PracticeHubPage initialMode="simulation"/>
     case '/faq': return <FaqPage/>
     case '/problem':
     case '/support': return <FeedbackPage path={path}/>
