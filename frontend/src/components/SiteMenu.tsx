@@ -4,8 +4,7 @@ const sections = [
   { href: '/', icon: 'home', title: 'Главная' },
   { href: '/knowledge', icon: 'book', title: 'База знаний' },
   { href: '/preparation', icon: 'check', title: 'Подготовка' },
-  { href: '/faq', icon: 'help', title: 'FAQ' },
-  { href: '/support', icon: 'heart', title: 'Обратная связь' },
+  { href: '/faq', icon: 'help', title: 'Помощь и поддержка' },
 ]
 
 function Icon({ name }: { name: string }) {
@@ -25,7 +24,8 @@ function Icon({ name }: { name: string }) {
 
 export default function SiteMenu() {
   const [expanded, setExpanded] = useState(() => window.localStorage.getItem('jobly-sidebar-expanded') !== 'false')
-  const currentPath = window.location.pathname
+  const rawPath = window.location.pathname
+  const currentPath = ['/support', '/problem'].includes(rawPath) ? '/faq' : rawPath
 
   useLayoutEffect(() => {
     document.documentElement.style.setProperty('--sidebar-width', expanded ? 'min(248px, 72vw)' : '76px')

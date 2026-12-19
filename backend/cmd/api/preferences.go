@@ -121,6 +121,7 @@ func callLocalLLM(ctx context.Context,system,prompt string,out any)error{
 		_, hasQuestion := outType.FieldByName("Question")
 		_, hasReferenceAnswer := outType.FieldByName("ReferenceAnswer")
 		if hasQuestion && hasReferenceAnswer { maxTokens = 384 }
+		if _, hasTranslation := outType.FieldByName("Translation"); hasTranslation { maxTokens = 2048 }
 	}
 	requestBody := map[string]any{"model":model,"temperature":0.2,"frequency_penalty":0.2,"presence_penalty":0.1,"max_tokens":maxTokens,"response_format":map[string]any{"type":"json_schema","json_schema":map[string]any{"name":"jobly_response","strict":true,"schema":schema}},"messages":[]chatMessage{{Role:"system",Content:system},{Role:"user",Content:prompt}}}
 	seconds:=180;if raw:=os.Getenv("LLM_TIMEOUT_SECONDS");raw!=""{if n,e:=fmt.Sscanf(raw,"%d",&seconds);e!=nil||n!=1{seconds=180}};callCtx,cancel:=context.WithTimeout(ctx,time.Duration(seconds)*time.Second);defer cancel()

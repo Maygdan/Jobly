@@ -2,24 +2,25 @@ import { useState } from 'react'
 import PreparationTab from '../../features/workspace/PreparationTab'
 import TestsPage from './TestsPage'
 
-type Mode = 'preparation' | 'simulation'
+type Mode = 'codewars' | 'simulation'
 
-export default function PracticeHubPage({ initialMode = 'preparation' }: { initialMode?: Mode }) {
+export default function PracticeHubPage({ initialMode = 'codewars' }: { initialMode?: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode)
 
   return <div className="practice-hub">
     <p className="jobs-eyebrow">РАЗВИТИЕ НАВЫКОВ</p>
     <h1>Подготовка</h1>
-    <p className="service-lead">Выберите формат подготовки: обсудите тему с локальной ИИ-моделью или пройдите тесты из готовой базы заданий.</p>
-    <nav className="practice-hub-tabs" aria-label="Формат подготовки">
-      <button type="button" className={mode === 'preparation' ? 'active' : ''} aria-pressed={mode === 'preparation'} onClick={() => setMode('preparation')}>Практика с ИИ</button>
-      <button type="button" className={mode === 'simulation' ? 'active' : ''} aria-pressed={mode === 'simulation'} onClick={() => setMode('simulation')}>Готовые тесты</button>
+    <p className="service-lead">Решайте задачи Codewars в редакторе Jobly или тренируйтесь в симуляции с ИИ-помощником.</p>
+    <nav className="practice-hub-tabs" aria-label="Раздел подготовки">
+      <button type="button" className={mode === 'codewars' ? 'active' : ''} aria-pressed={mode === 'codewars'} onClick={() => setMode('codewars')}>Codewars</button>
+      <button type="button" className={mode === 'simulation' ? 'active' : ''} aria-pressed={mode === 'simulation'} onClick={() => setMode('simulation')}>Симуляция</button>
     </nav>
-    <div className="practice-hub-panel" hidden={mode !== 'preparation'}>
-      <PreparationTab embedded/>
+    <div className="practice-hub-panel" hidden={mode !== 'codewars'}>
+      <PreparationTab embedded mode="codewars"/>
     </div>
     <div className="practice-hub-panel" hidden={mode !== 'simulation'}>
       <TestsPage embedded/>
+      <PreparationTab embedded mode="ai"/>
     </div>
   </div>
 }

@@ -1,3 +1,7 @@
+html { scrollbar-width: thin; scrollbar-color: var(--sage) var(--paper); }
+html::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track { background: var(--paper); }
+html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 999px; background: var(--sage); }
 .jobs-page .jobs-header {
   gap: 20px;
   width: 100%;
@@ -166,16 +170,33 @@
 .codewars-library .practice-dialog-heading p:not(.jobs-eyebrow) { max-width: 760px; }
 .codewars-source-link, .codewars-card > a { display: inline-flex; align-items: center; gap: 8px; color: var(--sage-deep); font-weight: 700; text-decoration: none; white-space: nowrap; }
 .codewars-source-link:hover, .codewars-card > a:hover { text-decoration: underline; }
-.codewars-filters { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(180px, .7fr); gap: 12px; margin: 20px 0; }
-.codewars-filters label { display: grid; gap: 7px; color: #566258; font-size: 12px; font-weight: 650; }
-.codewars-filters input, .codewars-filters select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; background: var(--card); color: var(--ink); font: 500 14px Inter, sans-serif; }
+.codewars-filters { display: grid; grid-template-columns: minmax(240px, 1.6fr) repeat(4, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+.codewars-filters label, .codewars-filter-field { display: grid; min-width: 0; align-content: start; gap: 7px; color: #566258; font-size: 12px; font-weight: 650; }
+.codewars-filters > div { min-width: 0; }
+.codewars-filters input { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; background: var(--card); color: var(--ink); font: 500 14px Inter, sans-serif; }
+.codewars-filter-label { display: block; }
+.codewars-filter-trigger { display: flex; width: 100%; min-width: 0; min-height: 44px; align-items: center; justify-content: space-between; gap: 9px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; background: var(--card); color: var(--ink); font: 500 14px Inter, sans-serif; text-align: left; cursor: pointer; }
+.codewars-filter-trigger > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.codewars-filter-chevron { color: var(--sage-deep); font-size: 18px; line-height: 1; transition: transform .18s ease; }
+.codewars-filter-chevron.is-open { transform: rotate(180deg); }
+.codewars-filter-options { display: grid; max-height: 240px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sage) var(--mist-soft); gap: 3px; margin-top: 2px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 8px 18px rgb(34 43 36 / 7%); }
+.codewars-filter-options::-webkit-scrollbar { width: 8px; }
+.codewars-filter-options::-webkit-scrollbar-track { border-radius: 999px; background: var(--mist-soft); }
+.codewars-filter-options::-webkit-scrollbar-thumb { border: 2px solid var(--mist-soft); border-radius: 999px; background: var(--sage); }
+.codewars-filter-options button { width: 100%; min-height: 36px; border: 0; border-radius: 8px; padding: 7px 9px; background: transparent; color: var(--ink); font: 500 13px Inter, sans-serif; text-align: left; cursor: pointer; }
+.codewars-filter-options button:hover, .codewars-filter-options button.is-selected { background: var(--mist-soft); color: var(--sage-deep); }
 .codewars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.codewars-results-count { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.codewars-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 20px; color: var(--muted); font-size: 13px; }
+.codewars-pagination button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--sage-deep); font-size: 20px; cursor: pointer; }
+.codewars-pagination button:disabled { opacity: .4; cursor: default; }
 .codewars-card { display: flex; min-width: 0; flex-direction: column; min-height: 205px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
-.codewars-card-meta { display: flex; flex-wrap: wrap; gap: 7px; color: var(--sage-deep); font-size: 11px; font-weight: 650; }
+.codewars-card-meta { display: flex; flex-wrap: nowrap; align-items: center; gap: 7px; color: var(--sage-deep); font-size: 11px; font-weight: 650; }
 .codewars-card-meta span, .codewars-tags span { border-radius: 999px; padding: 5px 9px; background: var(--mist-soft); }
+.codewars-card-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
 .codewars-card h3 { margin: 14px 0 10px; color: var(--ink); font-size: 17px; line-height: 1.3; }
+.codewars-card-label { margin: 0 0 7px; color: var(--muted); font-size: 11px; font-weight: 650; }
 .codewars-tags { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 11px; }
-.codewars-languages { margin: 12px 0 17px; color: var(--muted); font-size: 12px; }
 .codewars-card > a { margin-top: auto; font-size: 13px; }
 .codewars-status { color: var(--muted); font-size: 14px; }
 .codewars-workspace { display: grid; gap: 14px; margin: 24px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
@@ -201,9 +222,9 @@
 .codewars-output pre.is-error { color: #ffc9c5; }
 .codewars-card-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: auto; }
 .codewars-card-actions button { border: 0; border-radius: 999px; padding: 9px 12px; background: #e9efe7; color: var(--sage-deep); font: 700 12px Inter, sans-serif; cursor: pointer; }
-.codewars-card-actions > a { font-size: 12px; }
+.codewars-card-actions > a.codewars-condition-link { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--sage-deep); font-size: 12px; font-weight: 700; text-decoration: none; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+.codewars-card-actions > a.codewars-condition-link:hover { border-color: var(--sage); background: var(--mist-soft); text-decoration: none; transform: translateY(-1px); }
 .codewars-unavailable { color: var(--muted); font-size: 11px; }
-.codewars-attribution { display: block; margin-top: 18px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .practice-dialog-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
 .practice-dialog-heading h2, .practice-history h2 { margin: 0; color: var(--ink); font-size: 21px; font-weight: 700; }
 .practice-dialog-heading p:not(.jobs-eyebrow) { max-width: 620px; margin: 8px 0 0; color: #707970; font-size: 13px; line-height: 1.55; }
@@ -244,7 +265,8 @@
 .practice-history-item small { color: #788078; font-size: 10px; }
 .practice-history-item b { flex: 0 0 auto; color: #5b775f; font-size: 13px; }
 .practice-history > p { color: #7a8179; font-size: 12px; }
-@media(max-width:720px){.practice-dialog,.codewars-library{padding:17px}.practice-dialog-heading{flex-direction:column}.practice-head-actions{justify-content:flex-start}.practice-start{grid-template-columns:1fr}.practice-start .service-primary{width:100%}.practice-evaluation{margin-left:0;max-width:100%}.practice-question-bubble,.practice-answer-bubble{max-width:96%}.practice-history-item{align-items:flex-start}.practice-history-item b{font-size:11px}.codewars-filters{grid-template-columns:1fr}.codewars-source-link{white-space:normal}}
+@media(max-width:1050px){.codewars-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.codewars-search-filter{grid-column:1/-1}}
+@media(max-width:720px){.practice-dialog,.codewars-library{padding:17px}.practice-dialog-heading{flex-direction:column}.practice-head-actions{justify-content:flex-start}.practice-start{grid-template-columns:1fr}.practice-start .service-primary{width:100%}.practice-evaluation{margin-left:0;max-width:100%}.practice-question-bubble,.practice-answer-bubble{max-width:96%}.practice-history-item{align-items:flex-start}.practice-history-item b{font-size:11px}.codewars-filters{grid-template-columns:1fr}.codewars-search-filter{grid-column:auto}.codewars-source-link{white-space:normal}}
 
 .jobs-hero h1, .workspace-content > h1 { font-weight: 650; }
 .workspace-lead, .resume-form label { color: #5d675e; font-weight: 550; }
@@ -583,3 +605,35 @@
     padding: 18px;
   }
 }
+.codewars-history { display: grid; gap: 14px; margin-top: 20px; padding: 22px; }
+.codewars-history h2 { margin: 0; color: var(--ink); font: 600 19px Inter, sans-serif; }
+.codewars-history-list { display: grid; gap: 8px; }
+.codewars-history-list article { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--muted); font-size: 12px; }
+.codewars-history-list article strong { overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.codewars-history-list article small { color: var(--muted); font-size: 11px; }
+.codewars-history>p { margin: 0; color: var(--muted); font-size: 13px; }
+@media(max-width:650px){.codewars-history-list article{grid-template-columns:1fr auto}.codewars-history-list article small{grid-column:1/-1}}
+
+/* Codewars library: keep filters in a dedicated right-hand rail. */
+.codewars-browser-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 290px); align-items: stretch; gap: 20px; margin-top: 20px; }
+.codewars-results-column { min-width: 0; }
+.codewars-filter-panel { display: grid; min-width: 0; align-content: start; gap: 12px; padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.codewars-filter-panel h3 { margin: 0; color: var(--ink); font: 650 16px Inter, sans-serif; }
+.codewars-filter-panel .codewars-filters { grid-template-columns: minmax(0, 1fr); gap: 13px; margin: 0; }
+.codewars-search-filter { display: grid; gap: 7px; margin: 0 0 14px; color: #566258; font-size: 12px; font-weight: 650; }
+.codewars-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.codewars-condition-translation, .codewars-ai-help { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.codewars-translation-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.codewars-translation-heading h4, .codewars-ai-help h4 { margin: 0; color: var(--ink); font: 650 16px Inter, sans-serif; }
+.codewars-translation-heading span { color: var(--muted); font-size: 12px; }
+.codewars-translation-text { color: var(--ink); font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.codewars-ai-help > div:first-child p:not(.jobs-eyebrow) { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.codewars-ai-help .jobs-eyebrow { margin: 0 0 5px; }
+.codewars-ai-help form { display: grid; gap: 8px; }
+.codewars-ai-help form label { color: #566258; font-size: 12px; font-weight: 650; }
+.codewars-ai-help textarea { width: 100%; min-width: 0; min-height: 56px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 500 14px/1.5 Inter, sans-serif; }
+.codewars-ai-help form button { justify-self: start; }
+.codewars-ai-answer { padding: 13px; border-radius: 11px; background: var(--mist-soft); color: var(--ink); }
+.codewars-ai-answer p { margin: 7px 0 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media(max-width:1050px) { .codewars-browser-layout { grid-template-columns: minmax(0, 1fr); } .codewars-filter-panel .codewars-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .codewars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width:720px) { .codewars-filter-panel .codewars-filters { grid-template-columns: minmax(0, 1fr); } .codewars-browser-layout { gap: 14px; } .codewars-grid { grid-template-columns: minmax(0, 1fr); } .codewars-workspace-heading { flex-wrap: wrap; } }

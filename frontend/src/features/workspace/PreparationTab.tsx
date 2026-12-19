@@ -5,8 +5,35 @@ type PracticeTurn = { position: number; question: string; referenceAnswer?: stri
 type PracticeSession = { id: number; scenario: string; topic: string; status: string; totalScore: number; createdAt: string; turns: PracticeTurn[] }
 type PracticeHistory = Omit<PracticeSession, 'turns'> & { questionCount: number }
 type CodewarsChallenge = { slug: string; name: string; description?: string; url: string; category: string; tags: string[]; languages: string[]; rank: { name: string } }
+type CodewarsHistory = { id: number; slug: string; taskName: string; language: string; result: string; createdAt: string }
+type CodewarsHelpTurn = { role: 'user' | 'assistant'; content: string }
 type RunnerResult = { stdout?: string | null; stderr?: string | null; compile_output?: string | null; time?: string | null; memory?: number | null; status?: { id: number; description: string } }
 const runnerLanguages = ['python', 'javascript', 'typescript', 'go', 'java', 'c', 'cpp', 'ruby', 'php']
+const codewarsTagLabels: Record<string, string> = {
+  algorithms: 'Алгоритмы', arrays: 'Массивы', strings: 'Строки',
+  'regular expressions': 'Регулярные выражения', fundamentals: 'Основы программирования',
+  mathematics: 'Математика', 'data structures': 'Структуры данных', sorting: 'Сортировка',
+  lists: 'Списки', 'number theory': 'Теория чисел', 'date time': 'Дата и время',
+  reference: 'Практические задачи', logic: 'Логика', puzzles: 'Задачи на логику',
+  debugging: 'Поиск ошибок', 'functional programming': 'Функциональное программирование',
+  'object-oriented programming': 'ООП', 'higher-order functions': 'Функции высшего порядка',
+  'basic language features': 'Основы языка', 'control flow': 'Управление программой',
+  'number manipulation': 'Работа с числами', 'sorting and searching': 'Сортировка и поиск',
+  'data types': 'Типы данных', recursion: 'Рекурсия', loops: 'Циклы', conditionals: 'Условия',
+}
+const codewarsCategoryLabels: Record<string, string> = { algorithms: 'Алгоритмы', reference: 'Практические задачи' }
+function codewarsDifficulty(rankName: string | undefined) {
+  const rank = Number(rankName?.match(/\d+/)?.[0])
+  if (!Number.isFinite(rank) || !rank) return 'Сложность не указана'
+  if (rank >= 8) return 'Начальная'
+  if (rank >= 6) return 'Лёгкая'
+  if (rank >= 4) return 'Средняя'
+  if (rank >= 2) return 'Сложная'
+  return 'Экспертная'
+}
+function codewarsTagLabel(tag: string) {
+  return codewarsTagLabels[tag.toLocaleLowerCase()] ?? ''
+}
 const taskBriefs: Record<string, { brief: string; stdin: string; expected: string }> = {
   'opposite-number': { brief: 'Задача Jobly по теме: прочитайте целое число и выведите число с противоположным знаком.', stdin: '8', expected: '-8' },
   'return-negative': { brief: 'Задача Jobly по теме: для введённого целого числа выведите его отрицательное значение; ноль остаётся нулём.', stdin: '5', expected: '-5' },
@@ -28,7 +55,18 @@ const starterCode: Record<string, string> = {
   php: "<?php\n$input = stream_get_contents(STDIN);\n// Прочитайте входные данные и выведите результат\n",
 }
 
-export default function PreparationTab({ embedded = false }: { embedded?: boolean }) {
+function InlineFilter({ label, value, options, open, onOpen, onChange }: { label: string; value: string; options: { value: string; label: string }[]; open: boolean; onOpen: () => void; onChange: (value: string) => void }) {
+  const selectedLabel = options.find(option => option.value === value)?.label || options[0]?.label || ''
+  return <div className="codewars-filter-field" onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); onOpen() } }}>
+    <span className="codewars-filter-label">{label}</span>
+    <button className="codewars-filter-trigger" type="button" aria-haspopup="listbox" aria-expanded={open} onClick={onOpen}>
+      <span>{selectedLabel}</span><span className={`codewars-filter-chevron${open ? ' is-open' : ''}`} aria-hidden="true">⌄</span>
+    </button>
+    {open && <div className="codewars-filter-options" role="listbox" aria-label={label}>{options.map(option => <button className={option.value === value ? 'is-selected' : ''} type="button" role="option" aria-selected={option.value === value} key={option.value || '__all'} onClick={() => onChange(option.value)}>{option.label}</button>)}</div>}
+  </div>
+}
+
+export default function PreparationTab({ embedded = false, mode = 'codewars' }: { embedded?: boolean; mode?: 'codewars' | 'ai' }) {
   const [scenario, setScenario] = useState('technical')
   const [topic, setTopic] = useState('')
   const [session, setSession] = useState<PracticeSession | null>(null)
@@ -42,13 +80,20 @@ export default function PreparationTab({ embedded = false }: { embedded?: boolea
   const [codewarsError, setCodewarsError] = useState('')
   const [codewarsQuery, setCodewarsQuery] = useState('')
   const [codewarsLanguage, setCodewarsLanguage] = useState('')
+  const [codewarsCategory, setCodewarsCategory] = useState('')
+  const [codewarsDifficultyFilter, setCodewarsDifficultyFilter] = useState('')
+  const [codewarsSkill, setCodewarsSkill] = useState('')
+  const [openCodewarsFilter, setOpenCodewarsFilter] = useState('')
+  const [codewarsPage, setCodewarsPage] = useState(1)
   const [selectedCodeTask, setSelectedCodeTask] = useState<CodewarsChallenge | null>(null)
+  const [codewarsHistory, setCodewarsHistory] = useState<CodewarsHistory[]>([])
 
   async function loadHistory() {
     try { const response = await fetch('/api/v1/assistant/practice/sessions'); if (response.ok) setHistory(await response.json() as PracticeHistory[]) } catch { /* History stays available for retry. */ }
   }
-  useEffect(() => { void loadHistory() }, [])
+  useEffect(() => { if (mode === 'ai') void loadHistory() }, [mode])
   useEffect(() => {
+    if (mode !== 'codewars') return
     let active = true
     fetch('/api/v1/preparation/codewars').then(async response => {
       const data = await response.json() as CodewarsChallenge[] | { error?: string }
@@ -57,13 +102,23 @@ export default function PreparationTab({ embedded = false }: { embedded?: boolea
     }).catch(reason => { if (active) setCodewarsError(reason instanceof Error ? reason.message : 'Codewars сейчас недоступен') })
       .finally(() => { if (active) setCodewarsLoading(false) })
     return () => { active = false }
-  }, [])
+  }, [mode])
+  const loadCodewarsHistory = async () => {
+    try { const response = await fetch('/api/v1/preparation/codewars/history'); if (response.ok) setCodewarsHistory(await response.json() as CodewarsHistory[]) } catch { /* History is supplementary to the editor. */ }
+  }
+  useEffect(() => { if (mode === 'codewars') void loadCodewarsHistory() }, [mode])
   const codewarsLanguages = [...new Set(codewars.flatMap(item => item.languages))].sort((a, b) => a.localeCompare(b))
+  const codewarsCategories = [...new Set(codewars.map(item => item.category).filter(Boolean))].sort()
+  const codewarsSkills = [...new Set(codewars.flatMap(item => item.tags))].sort((a, b) => codewarsTagLabel(a).localeCompare(codewarsTagLabel(b), 'ru'))
   const visibleCodewars = codewars.filter(item => {
     const query = codewarsQuery.trim().toLocaleLowerCase()
-    const text = `${item.name} ${item.category} ${item.tags.join(' ')}`.toLocaleLowerCase()
-    return (!query || text.includes(query)) && (!codewarsLanguage || item.languages.some(language => language.toLocaleLowerCase() === codewarsLanguage.toLocaleLowerCase()))
+    const text = `${item.name} ${codewarsCategoryLabels[item.category] || item.category} ${item.tags.map(codewarsTagLabel).join(' ')} ${item.tags.join(' ')}`.toLocaleLowerCase()
+    return (!query || text.includes(query)) && (!codewarsLanguage || item.languages.some(language => language.toLocaleLowerCase() === codewarsLanguage.toLocaleLowerCase())) && (!codewarsCategory || item.category === codewarsCategory) && (!codewarsDifficultyFilter || codewarsDifficulty(item.rank?.name) === codewarsDifficultyFilter) && (!codewarsSkill || item.tags.some(tag => tag.toLocaleLowerCase() === codewarsSkill.toLocaleLowerCase()))
   })
+  const codewarsPageSize = 6
+  const codewarsPageCount = Math.max(1, Math.ceil(visibleCodewars.length / codewarsPageSize))
+  const currentCodewarsPage = Math.min(codewarsPage, codewarsPageCount)
+  const pagedCodewars = visibleCodewars.slice((currentCodewarsPage - 1) * codewarsPageSize, currentCodewarsPage * codewarsPageSize)
 
   async function startPractice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('')
@@ -118,14 +173,26 @@ export default function PreparationTab({ embedded = false }: { embedded?: boolea
 
   return <section className={`workspace-content${embedded ? ' preparation-embedded' : ''}`}>
     {!embedded && <><p className="jobs-eyebrow">МАЛЕНЬКИЕ ШАГИ К УВЕРЕННОСТИ</p><h1>Подготовка</h1><p className="workspace-lead">Соберите основу для отклика и спокойно подготовьтесь к собеседованию.</p></>}
-    <section className="codewars-library service-card">
-      <div className="practice-dialog-heading"><div><p className="jobs-eyebrow">ВНЕШНИЙ ТРЕНАЖЁР</p><h2>Задачи Codewars</h2><p>Выберите тему или язык, откройте задачу на Codewars и решите её в оригинальном тренажёре. Jobly показывает данные из публичного API; проверка и текст задания остаются на Codewars.</p></div><a className="codewars-source-link" href="https://www.codewars.com/kata/" target="_blank" rel="noreferrer">Все задачи <span>↗</span></a></div>
-      <div className="codewars-filters"><label>Тема<input value={codewarsQuery} onChange={event => setCodewarsQuery(event.target.value)} placeholder="Например, arrays, algorithms"/></label><label>Язык<select value={codewarsLanguage} onChange={event => setCodewarsLanguage(event.target.value)}><option value="">Все языки</option>{codewarsLanguages.map(language => <option key={language} value={language}>{language}</option>)}</select></label></div>
-      {codewarsLoading ? <p className="codewars-status">Загружаем подборку Codewars…</p> : codewarsError ? <p className="codewars-status" role="status">{codewarsError}</p> : selectedCodeTask ? <CodewarsRunner key={selectedCodeTask.slug} task={selectedCodeTask} onBack={() => setSelectedCodeTask(null)} /> : visibleCodewars.length ? <div className="codewars-grid">{visibleCodewars.map(item => <article className="codewars-card" key={item.slug}><div className="codewars-card-meta"><span>{item.rank?.name || 'Уровень не указан'}</span><span>{item.category}</span></div><h3>{item.name}</h3><div className="codewars-tags">{item.tags.slice(0, 4).map(tag => <span key={tag}>{tag}</span>)}</div><p className="codewars-languages">{item.languages.slice(0, 6).join(' · ') || 'Языки не указаны'}</p><div className="codewars-card-actions">{taskBriefs[item.slug] ? <button type="button" onClick={() => setSelectedCodeTask(item)}>Решить в Jobly <span>→</span></button> : <a href={item.url} target="_blank" rel="noreferrer">Решить на Codewars <span>↗</span></a>}<a href={item.url} target="_blank" rel="noreferrer">Условие ↗</a></div></article>)}</div> : <p className="codewars-status">По этому запросу задач в подборке не найдено.</p>}
-      <small className="codewars-attribution">Задания принадлежат Codewars и их авторам. Jobly получает только метаданные конкретных задач через документированный API и ведёт пользователя на оригинальную страницу.</small>
-    </section>
+    {mode === 'codewars' && <section className="codewars-library service-card">
+      <div className="practice-dialog-heading"><div><p className="jobs-eyebrow">ВНЕШНИЙ ТРЕНАЖЁР</p><h2>Задачи Codewars</h2><p>Подберите задачу по направлению, сложности и нужным навыкам. Решайте её в редакторе Jobly; полное условие и проверка доступны на Codewars.</p></div><a className="codewars-source-link" href="https://www.codewars.com/kata/" target="_blank" rel="noreferrer">Все задачи <span>↗</span></a></div>
+      <div className="codewars-browser-layout">
+       <div className="codewars-results-column">
+        {!selectedCodeTask && <label className="codewars-search-filter">Поиск задач<input value={codewarsQuery} onChange={event => { setCodewarsQuery(event.target.value); setCodewarsPage(1) }} placeholder="Название, тема или навык"/></label>}
+        {codewarsLoading ? <p className="codewars-status">Загружаем подборку Codewars…</p> : codewarsError ? <p className="codewars-status" role="status">{codewarsError}</p> : selectedCodeTask ? <CodewarsRunner key={selectedCodeTask.slug} task={selectedCodeTask} onBack={() => setSelectedCodeTask(null)} onAttempt={loadCodewarsHistory}/> : pagedCodewars.length ? <><div className="codewars-results-count">Найдено задач: {visibleCodewars.length}</div><div className="codewars-grid">{pagedCodewars.map(item => { const skills = item.tags.map(tag => ({ tag, label: codewarsTagLabel(tag) })).filter(tag => tag.label).slice(0, 3); return <article className="codewars-card" key={item.slug}><div className="codewars-card-meta"><span>{codewarsCategoryLabels[item.category] || 'Задача'}</span><span>{codewarsDifficulty(item.rank?.name)}</span></div><h3>{item.name}</h3>{skills.length > 0 && <><p className="codewars-card-label">Навыки для решения</p><div className="codewars-tags">{skills.map(({ tag, label }) => <span key={tag}>{label}</span>)}</div></>}<div className="codewars-card-actions"><button type="button" onClick={() => setSelectedCodeTask(item)}>Решить в Jobly <span>→</span></button><a className="codewars-condition-link" href={item.url} target="_blank" rel="noreferrer">Условие ↗</a></div></article>})}</div>{codewarsPageCount > 1 && <nav className="codewars-pagination" aria-label="Страницы заданий"><button type="button" disabled={currentCodewarsPage === 1} onClick={() => setCodewarsPage(page => Math.max(1, page - 1))} aria-label="Предыдущая страница">←</button><span>{currentCodewarsPage} / {codewarsPageCount}</span><button type="button" disabled={currentCodewarsPage === codewarsPageCount} onClick={() => setCodewarsPage(page => Math.min(codewarsPageCount, page + 1))} aria-label="Следующая страница">→</button></nav>}</> : <p className="codewars-status">По этому запросу задач не найдено. Попробуйте изменить фильтры.</p>}
+       </div>
+       {!selectedCodeTask && <aside className="codewars-filter-panel"><h3>Фильтры задач</h3>
+       <div className="codewars-filters">
+        <div><InlineFilter label="Направление" value={codewarsCategory} open={openCodewarsFilter === 'category'} onOpen={() => setOpenCodewarsFilter(openCodewarsFilter === 'category' ? '' : 'category')} onChange={value => { setCodewarsCategory(value); setCodewarsPage(1); setOpenCodewarsFilter('') }} options={[{ value: '', label: 'Все направления' }, ...codewarsCategories.map(category => ({ value: category, label: codewarsCategoryLabels[category] || category }))]}/></div>
+        <div><InlineFilter label="Сложность" value={codewarsDifficultyFilter} open={openCodewarsFilter === 'difficulty'} onOpen={() => setOpenCodewarsFilter(openCodewarsFilter === 'difficulty' ? '' : 'difficulty')} onChange={value => { setCodewarsDifficultyFilter(value); setCodewarsPage(1); setOpenCodewarsFilter('') }} options={[{ value: '', label: 'Любая сложность' }, ...['Начальная', 'Лёгкая', 'Средняя', 'Сложная', 'Экспертная'].map(level => ({ value: level, label: level }))]}/></div>
+        <div><InlineFilter label="Навык" value={codewarsSkill} open={openCodewarsFilter === 'skill'} onOpen={() => setOpenCodewarsFilter(openCodewarsFilter === 'skill' ? '' : 'skill')} onChange={value => { setCodewarsSkill(value); setCodewarsPage(1); setOpenCodewarsFilter('') }} options={[{ value: '', label: 'Все навыки' }, ...codewarsSkills.filter(skill => codewarsTagLabel(skill)).map(skill => ({ value: skill, label: codewarsTagLabel(skill) }))]}/></div>
+        <div><InlineFilter label="Язык решения" value={codewarsLanguage} open={openCodewarsFilter === 'language'} onOpen={() => setOpenCodewarsFilter(openCodewarsFilter === 'language' ? '' : 'language')} onChange={value => { setCodewarsLanguage(value); setCodewarsPage(1); setOpenCodewarsFilter('') }} options={[{ value: '', label: 'Любой язык' }, ...codewarsLanguages.map(language => ({ value: language, label: language }))]}/></div>
+       </div></aside>}
+      </div>
+    </section>}
 
-    <section className="practice-dialog service-card">
+    {mode === 'codewars' && !selectedCodeTask && <section className="codewars-history service-card"><div><p className="jobs-eyebrow">ВАШ ПРОГРЕСС</p><h2>История запусков</h2></div>{codewarsHistory.length ? <div className="codewars-history-list">{codewarsHistory.map(item => <article key={item.id}><strong>{item.taskName}</strong><span>{item.language} · {item.result === 'sample_passed' ? 'учебный пример пройден' : item.result === 'sample_failed' ? 'учебный пример не пройден' : item.result === 'error' ? 'ошибка выполнения' : 'код выполнен'}</span><small>{new Date(item.createdAt).toLocaleString('ru-RU')}</small></article>)}</div> : <p>Запуски задач в редакторе появятся здесь.</p>}</section>}
+
+    {mode === 'ai' && <><section className="practice-dialog service-card">
       <div className="practice-dialog-heading"><div><p className="jobs-eyebrow">ТРЕНАЖЁР С ЛОКАЛЬНОЙ МОДЕЛЬЮ</p><h2>Подготовка в формате диалога</h2><p>Модель задаёт вопрос и оценивает ответ по смыслу от 0 до 10 с точностью до десятых. За верную формулировку своими словами баллы не снимаются; краткий эталон и подробный разбор можно открыть после ответа.</p></div>{session && <div className="practice-head-actions">{session.status === 'active' && <button className="practice-new" type="button" disabled={busy} onClick={() => void completeSession()}>Завершить</button>}<button className="practice-new" type="button" onClick={() => { setSession(null); setError('') }}>Новое прохождение</button></div>}</div>
       {!session ? <form className="practice-start" onSubmit={startPractice}>
         <label>Сценарий<select value={scenario} onChange={event => setScenario(event.target.value)}><option value="technical">Технический вопрос</option><option value="interview">Собеседование</option><option value="general">Поиск работы и коммуникация</option></select></label>
@@ -144,20 +211,57 @@ export default function PreparationTab({ embedded = false }: { embedded?: boolea
       {error && <p className="practice-error" role="alert">{error}</p>}
     </section>
 
-    <section className="practice-history"><div><p className="jobs-eyebrow">ВАШ ПРОГРЕСС</p><h2>История прохождений</h2></div>{history.length ? history.map(item => <button type="button" className="practice-history-item" key={item.id} disabled={busy} onClick={() => void openHistory(item.id)}><span><strong>{item.topic}</strong><small>{new Date(item.createdAt).toLocaleString('ru-RU')} · {item.questionCount} вопросов · {item.status === 'active' ? 'продолжается' : 'завершено'}</small></span><b>{item.totalScore.toFixed(1)} / 10</b></button>) : <p>Здесь появятся ваши прохождения. Вопросы и ответы сохраняются только в истории этого аккаунта.</p>}</section>
+    <section className="practice-history"><div><p className="jobs-eyebrow">ВАШ ПРОГРЕСС</p><h2>История подготовки с ИИ</h2></div>{history.length ? history.map(item => <button type="button" className="practice-history-item" key={item.id} disabled={busy} onClick={() => void openHistory(item.id)}><span><strong>{item.topic}</strong><small>{new Date(item.createdAt).toLocaleString('ru-RU')} · {item.questionCount} вопросов · {item.status === 'active' ? 'продолжается' : 'завершено'}</small></span><b>{item.totalScore.toFixed(1)} / 10</b></button>) : <p>Здесь появятся ваши прохождения. Вопросы и ответы сохраняются только в истории этого аккаунта.</p>}</section></>}
   </section>
 }
 
-function CodewarsRunner({ task, onBack }: { task: CodewarsChallenge; onBack: () => void }) {
+function CodewarsRunner({ task, onBack, onAttempt }: { task: CodewarsChallenge; onBack: () => void; onAttempt: () => Promise<void> }) {
   const [language, setLanguage] = useState('python')
   const [source, setSource] = useState(starterCode.python)
-  const [stdin, setStdin] = useState(taskBriefs[task.slug].stdin)
+  const brief = taskBriefs[task.slug]
+  const [stdin, setStdin] = useState(brief?.stdin ?? '')
   const [result, setResult] = useState<RunnerResult | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const expected = taskBriefs[task.slug].expected
+  const [translation, setTranslation] = useState('')
+  const [translationBusy, setTranslationBusy] = useState(false)
+  const [translationError, setTranslationError] = useState('')
+  const [assistantQuestion, setAssistantQuestion] = useState('')
+  const [assistantAnswer, setAssistantAnswer] = useState('')
+  const [assistantTurns, setAssistantTurns] = useState<CodewarsHelpTurn[]>([])
+  const [assistantBusy, setAssistantBusy] = useState(false)
+  const [assistantError, setAssistantError] = useState('')
+  const expected = brief?.expected ?? ''
   const actual = result?.stdout?.replace(/\r\n/g, '\n').trimEnd() ?? ''
   const correct = Boolean(result && result.status?.id === 3 && actual.trim() === expected.trim())
+
+  useEffect(() => {
+    if (!task.description) return
+    let active = true
+    setTranslation(''); setTranslationError(''); setTranslationBusy(true)
+    fetch('/api/v1/preparation/codewars/help', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'translate', name: task.name, description: task.description }) })
+      .then(async response => { const data = await response.json() as { translation?: string; error?: string }; if (!response.ok) throw new Error(data.error || 'Не удалось перевести условие'); if (active) setTranslation(data.translation || '') })
+      .catch(reason => { if (active) setTranslationError(reason instanceof Error ? reason.message : 'Не удалось перевести условие') })
+      .finally(() => { if (active) setTranslationBusy(false) })
+    return () => { active = false }
+  }, [task.slug, task.name, task.description])
+
+  async function askAssistant(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const question = assistantQuestion.trim()
+    if (!question || assistantBusy) return
+    setAssistantBusy(true); setAssistantError(''); setAssistantAnswer('')
+    try {
+      const recentTurns = assistantTurns.slice(-9).map(turn => ({ ...turn, content: turn.content.slice(-1600) }))
+      const response = await fetch('/api/v1/preparation/codewars/help', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'ask', name: task.name, description: task.description, translation, question, messages: [...recentTurns, { role: 'user', content: question }] }) })
+      const data = await response.json() as { answer?: string; error?: string }
+      if (!response.ok) throw new Error(data.error || 'Помощник не смог ответить')
+      setAssistantAnswer(data.answer || 'Не удалось получить объяснение. Попробуйте переформулировать вопрос.')
+      setAssistantTurns(turns => [...turns, { role: 'user' as const, content: question }, { role: 'assistant' as const, content: data.answer || '' }].slice(-10))
+      setAssistantQuestion('')
+    } catch (reason) { setAssistantError(reason instanceof Error ? reason.message : 'Локальная модель недоступна') }
+    finally { setAssistantBusy(false) }
+  }
 
   async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setResult(null)
@@ -166,9 +270,24 @@ function CodewarsRunner({ task, onBack }: { task: CodewarsChallenge; onBack: () 
       const data = await response.json() as RunnerResult & { error?: string }
       if (!response.ok) throw new Error(data.error || 'Не удалось запустить код')
       setResult(data)
+      const resultKind = data.status?.id !== 3 ? 'error' : brief ? (data.stdout?.replace(/\r\n/g, '\n').trim() === expected.trim() ? 'sample_passed' : 'sample_failed') : 'executed'
+      try {
+        const historyResponse = await fetch('/api/v1/preparation/codewars/history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: task.slug, taskName: task.name, language, result: resultKind }) })
+        if (historyResponse.ok) await onAttempt()
+        else setError('Код выполнен, но запуск не удалось сохранить в истории.')
+      } catch { setError('Код выполнен, но запуск не удалось сохранить в истории.') }
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Сервис запуска кода недоступен') }
     finally { setBusy(false) }
   }
 
-  return <div className="codewars-workspace" id="jobly-code-editor"><div className="codewars-workspace-heading"><div><p className="jobs-eyebrow">РЕШЕНИЕ В JOBLY</p><h3>{task.name}</h3></div><button type="button" className="practice-new" onClick={onBack}>← К списку задач</button></div><p className="codewars-brief">{taskBriefs[task.slug].brief}</p>{task.description && <details className="codewars-full-description"><summary>Полное условие Codewars</summary><pre>{task.description}</pre><a href={task.url} target="_blank" rel="noreferrer">Открыть оригинал задачи ↗</a></details>}<div className="codewars-example"><span>Пример ввода</span><code>{taskBriefs[task.slug].stdin}</code><span>Ожидаемый вывод</span><code>{taskBriefs[task.slug].expected}</code></div><form className="codewars-run-form" onSubmit={run}><label>Язык<select value={language} onChange={event => { const next = event.target.value; setLanguage(next); setSource(starterCode[next]); setResult(null) }}>{runnerLanguages.map(item => <option key={item} value={item}>{item}</option>)}</select></label><label>Ваш код<textarea className="codewars-source" value={source} onChange={event => setSource(event.target.value)} spellCheck={false} required /></label><label>Входные данные<textarea className="codewars-stdin" value={stdin} onChange={event => setStdin(event.target.value)} spellCheck={false} /></label><button className="service-primary" disabled={busy || !source.trim()}>{busy ? 'Выполняем…' : 'Запустить код'} <span>▶</span></button></form>{error && <p className="practice-error" role="alert">{error}</p>}{result && <div className="codewars-output" aria-live="polite"><div><strong>{result.status?.id === 3 ? (correct ? 'Пример пройден' : 'Пример не пройден') : 'Результат выполнения'}</strong><span>{result.status?.description || 'Статус неизвестен'}{result.time ? ` · ${result.time} с` : ''}{result.memory ? ` · ${result.memory} КБ` : ''}</span></div>{result.stdout && <pre>{result.stdout}</pre>}{result.compile_output && <pre className="is-error">{result.compile_output}</pre>}{result.stderr && <pre className="is-error">{result.stderr}</pre>}{!result.stdout && !result.compile_output && !result.stderr && <pre>(программа ничего не вывела)</pre>}{result.status?.id === 3 && !correct && <p>Ожидаемый вывод: <code>{expected}</code></p>}<p>Сравнение выполняется только с одним открытым учебным примером Jobly; это не результат скрытых тестов Codewars.</p></div>}<p className="codewars-privacy-note">Код отправляется на внешний сервис Judge0 CE для выполнения. Не вставляйте секреты и личные данные. Jobly не запускает скрытые тесты Codewars.</p></div>
+  return <div className="codewars-workspace" id="jobly-code-editor">
+    <div className="codewars-workspace-heading"><div><p className="jobs-eyebrow">РЕШЕНИЕ В JOBLY</p><h3>{task.name}</h3></div><button type="button" className="practice-new" onClick={onBack}>← К списку задач</button></div>
+    {brief ? <p className="codewars-brief">{brief.brief}</p> : <p className="codewars-brief">Полное условие и примеры доступны ниже. Результат запуска показывает вывод программы; скрытые тесты Codewars здесь не проверяются.</p>}
+    {task.description && <section className="codewars-condition-translation"><div className="codewars-translation-heading"><h4>Условие на русском</h4><span>{translationBusy ? 'Переводим…' : translation ? 'Переведено локальной моделью' : ''}</span></div>{translationError ? <p className="practice-error" role="status">{translationError}</p> : translation ? <div className="codewars-translation-text">{translation}</div> : translationBusy ? <p className="practice-wait">Локальная модель переводит условие…</p> : <p>Для этой задачи описание недоступно.</p>}<details className="codewars-full-description"><summary>Показать оригинал условия</summary><pre>{task.description}</pre><a href={task.url} target="_blank" rel="noreferrer">Открыть задачу на Codewars ↗</a></details></section>}
+    {brief && <div className="codewars-example"><span>Пример ввода</span><code>{brief.stdin}</code><span>Ожидаемый вывод</span><code>{brief.expected}</code></div>}
+    <section className="codewars-ai-help"><div><p className="jobs-eyebrow">ПОМОЩНИК ПО ЗАДАЧЕ</p><h4>Нужна подсказка?</h4><p>Спросите про условие, термин или подход. Помощник опирается на эту задачу и подсказывает шагами.</p></div>{assistantAnswer && <div className="codewars-ai-answer" aria-live="polite"><strong>Ответ помощника</strong><p>{assistantAnswer}</p></div>}<form onSubmit={askAssistant}><label htmlFor="codewars-assistant-question">Ваш вопрос</label><AutoGrowTextarea id="codewars-assistant-question" rows={2} maxLength={1500} value={assistantQuestion} onChange={event => setAssistantQuestion(event.target.value)} placeholder="Например: что требуется вернуть из функции?" disabled={assistantBusy}/><button className="practice-new" type="submit" disabled={assistantBusy || !assistantQuestion.trim()}>{assistantBusy ? 'Помощник думает…' : 'Объяснить и подсказать'} <span>→</span></button></form>{assistantBusy && <p className="practice-wait">Локальная модель готовит объяснение…</p>}{assistantError && <p className="practice-error" role="alert">{assistantError}</p>}</section>
+    <form className="codewars-run-form" onSubmit={run}><label>Язык<select value={language} onChange={event => { const next = event.target.value; setLanguage(next); setSource(starterCode[next]); setResult(null) }}>{runnerLanguages.map(item => <option key={item} value={item}>{item}</option>)}</select></label><label>Ваш код<textarea className="codewars-source" value={source} onChange={event => setSource(event.target.value)} spellCheck={false} required /></label><label>Входные данные<textarea className="codewars-stdin" value={stdin} onChange={event => setStdin(event.target.value)} spellCheck={false} /></label><button className="service-primary" disabled={busy || !source.trim()}>{busy ? 'Выполняем…' : 'Запустить код'} <span>▶</span></button></form>
+    {error && <p className="practice-error" role="alert">{error}</p>}{result && <div className="codewars-output" aria-live="polite"><div><strong>{result.status?.id === 3 ? (brief ? (correct ? 'Пример пройден' : 'Пример не пройден') : 'Код выполнен') : 'Результат выполнения'}</strong><span>{result.status?.description || 'Статус неизвестен'}{result.time ? ` · ${result.time} с` : ''}{result.memory ? ` · ${result.memory} КБ` : ''}</span></div>{result.stdout && <pre>{result.stdout}</pre>}{result.compile_output && <pre className="is-error">{result.compile_output}</pre>}{result.stderr && <pre className="is-error">{result.stderr}</pre>}{!result.stdout && !result.compile_output && !result.stderr && <pre>(программа ничего не вывела)</pre>}{brief && result.status?.id === 3 && !correct && <p>Ожидаемый вывод: <code>{expected}</code></p>}{brief && <p>Сравнение выполняется только с одним открытым учебным примером Jobly; это не результат скрытых тестов Codewars.</p>}</div>}
+    <p className="codewars-privacy-note">Код отправляется на внешний сервис Judge0 CE для выполнения. Не вставляйте секреты и личные данные. Jobly не запускает скрытые тесты Codewars.</p>
+  </div>
 }

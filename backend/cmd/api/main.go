@@ -53,6 +53,8 @@ func main() {
 		log.Fatalf("prepare company logos: %v", err)
 	}
 	for _, migration := range []string{
+		`CREATE TABLE IF NOT EXISTS codewars_attempt_history (id bigserial PRIMARY KEY, user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE, kata_slug varchar(160) NOT NULL, task_name varchar(240) NOT NULL, language varchar(32) NOT NULL, result varchar(24) NOT NULL CHECK (result IN ('sample_passed','sample_failed','executed','error')), created_at timestamptz NOT NULL DEFAULT now())`,
+		`CREATE INDEX IF NOT EXISTS codewars_attempt_history_user_idx ON codewars_attempt_history(user_id,created_at DESC)`,
 		`CREATE TABLE IF NOT EXISTS assistant_practice_sessions (id bigserial PRIMARY KEY, user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE, scenario varchar(24) NOT NULL, topic varchar(240) NOT NULL, status varchar(16) NOT NULL DEFAULT 'active' CHECK (status IN ('active','completed')), total_score numeric(7,1) NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now(), completed_at timestamptz)`,
 		`CREATE TABLE IF NOT EXISTS assistant_practice_turns (id bigserial PRIMARY KEY, session_id bigint NOT NULL REFERENCES assistant_practice_sessions(id) ON DELETE CASCADE, position integer NOT NULL, question text NOT NULL, reference_answer text NOT NULL, user_answer text, score numeric(3,1), short_feedback text, detailed_answer text, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(session_id,position))`,
 		`CREATE INDEX IF NOT EXISTS assistant_practice_sessions_user_idx ON assistant_practice_sessions(user_id,created_at DESC)`,
