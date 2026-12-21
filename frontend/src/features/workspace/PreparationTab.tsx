@@ -25,11 +25,11 @@ const codewarsCategoryLabels: Record<string, string> = { algorithms: 'Алгор
 function codewarsDifficulty(rankName: string | undefined) {
   const rank = Number(rankName?.match(/\d+/)?.[0])
   if (!Number.isFinite(rank) || !rank) return 'Сложность не указана'
-  if (rank >= 8) return 'Начальная'
-  if (rank >= 6) return 'Лёгкая'
-  if (rank >= 4) return 'Средняя'
-  if (rank >= 2) return 'Сложная'
-  return 'Экспертная'
+  if (rank >= 8) return 'Начальный уровень'
+  if (rank === 7) return 'Базовый уровень'
+  if (rank === 6) return 'Средний уровень'
+  if (rank === 5) return 'Продвинутый уровень'
+  return 'Экспертный уровень'
 }
 function codewarsTagLabel(tag: string) {
   return codewarsTagLabels[tag.toLocaleLowerCase()] ?? ''
@@ -55,15 +55,16 @@ const starterCode: Record<string, string> = {
   php: "<?php\n$input = stream_get_contents(STDIN);\n// Прочитайте входные данные и выведите результат\n",
 }
 
-function InlineFilter({ label, value, options, open, onOpen, onChange }: { label: string; value: string; options: { value: string; label: string }[]; open: boolean; onOpen: () => void; onChange: (value: string) => void }) {
-  const selectedLabel = options.find(option => option.value === value)?.label || options[0]?.label || ''
-  return <div className="codewars-filter-field" onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); onOpen() } }}>
-    <span className="codewars-filter-label">{label}</span>
-    <button className="codewars-filter-trigger" type="button" aria-haspopup="listbox" aria-expanded={open} onClick={onOpen}>
-      <span>{selectedLabel}</span><span className={`codewars-filter-chevron${open ? ' is-open' : ''}`} aria-hidden="true">⌄</span>
-    </button>
-    {open && <div className="codewars-filter-options" role="listbox" aria-label={label}>{options.map(option => <button className={option.value === value ? 'is-selected' : ''} type="button" role="option" aria-selected={option.value === value} key={option.value || '__all'} onClick={() => onChange(option.value)}>{option.label}</button>)}</div>}
-  </div>
+function CheckboxFilter({ label, values, options, onToggle, onClear, className = '' }: { label: string; values: string[]; options: { value: string; label: string }[]; onToggle: (value: string) => void; onClear: () => void; className?: string }) {
+  return <fieldset className={`codewars-checkbox-filter ${className}`}>
+    <legend>{label}</legend>
+    <button className="codewars-filter-clear" type="button" onClick={onClear} disabled={values.length === 0}>Сбросить</button>
+    <div className={`codewars-checkbox-options ${className === 'codewars-difficulty-filter' ? 'codewars-difficulty-options' : ''}`}>{options.map(option => <label key={option.value}><input type="checkbox" checked={values.includes(option.value)} onChange={() => onToggle(option.value)}/><span>{option.label}</span></label>)}</div>
+  </fieldset>
+}
+
+function toggleFilterValue(current: string[], value: string) {
+  return current.includes(value) ? current.filter(item => item !== value) : [...current, value]
 }
 
 export default function PreparationTab({ embedded = false, mode = 'codewars' }: { embedded?: boolean; mode?: 'codewars' | 'ai' }) {
@@ -80,12 +81,12 @@ export default function PreparationTab({ embedded = false, mode = 'codewars' }: 
   const [codewarsError, setCodewarsError] = useState('')
   const [codewarsQuery, setCodewarsQuery] = useState('')
   const [codewarsLanguage, setCodewarsLanguage] = useState('')
-  const [codewarsCategory, setCodewarsCategory] = useState('')
-  const [codewarsDifficultyFilter, setCodewarsDifficultyFilter] = useState('')
+  const [codewarsCategoriesSelected, setCodewarsCategoriesSelected] = useState<string[]>([])
+  const [codewarsDifficultiesSelected, setCodewarsDifficultiesSelected] = useState<string[]>([])
   const [codewarsSkill, setCodewarsSkill] = useState('')
-  const [openCodewarsFilter, setOpenCodewarsFilter] = useState('')
   const [codewarsPage, setCodewarsPage] = useState(1)
   const [selectedCodeTask, setSelectedCodeTask] = useState<CodewarsChallenge | null>(null)
+  const [conditionTask, setConditionTask] = useState<CodewarsChallenge | null>(null)
   const [codewarsHistory, setCodewarsHistory] = useState<CodewarsHistory[]>([])
 
   async function loadHistory() {
@@ -113,7 +114,7 @@ export default function PreparationTab({ embedded = false, mode = 'codewars' }: 
   const visibleCodewars = codewars.filter(item => {
     const query = codewarsQuery.trim().toLocaleLowerCase()
     const text = `${item.name} ${codewarsCategoryLabels[item.category] || item.category} ${item.tags.map(codewarsTagLabel).join(' ')} ${item.tags.join(' ')}`.toLocaleLowerCase()
-    return (!query || text.includes(query)) && (!codewarsLanguage || item.languages.some(language => language.toLocaleLowerCase() === codewarsLanguage.toLocaleLowerCase())) && (!codewarsCategory || item.category === codewarsCategory) && (!codewarsDifficultyFilter || codewarsDifficulty(item.rank?.name) === codewarsDifficultyFilter) && (!codewarsSkill || item.tags.some(tag => tag.toLocaleLowerCase() === codewarsSkill.toLocaleLowerCase()))
+    return (!query || text.includes(query)) && (!codewarsLanguage || item.languages.some(language => language.toLocaleLowerCase() === codewarsLanguage.toLocaleLowerCase())) && (!codewarsCategoriesSelected.length || codewarsCategoriesSelected.includes(item.category)) && (!codewarsDifficultiesSelected.length || codewarsDifficultiesSelected.includes(codewarsDifficulty(item.rank?.name))) && (!codewarsSkill || item.tags.some(tag => tag.toLocaleLowerCase() === codewarsSkill.toLocaleLowerCase()))
   })
   const codewarsPageSize = 6
   const codewarsPageCount = Math.max(1, Math.ceil(visibleCodewars.length / codewarsPageSize))
@@ -178,16 +179,17 @@ export default function PreparationTab({ embedded = false, mode = 'codewars' }: 
       <div className="codewars-browser-layout">
        <div className="codewars-results-column">
         {!selectedCodeTask && <label className="codewars-search-filter">Поиск задач<input value={codewarsQuery} onChange={event => { setCodewarsQuery(event.target.value); setCodewarsPage(1) }} placeholder="Название, тема или навык"/></label>}
-        {codewarsLoading ? <p className="codewars-status">Загружаем подборку Codewars…</p> : codewarsError ? <p className="codewars-status" role="status">{codewarsError}</p> : selectedCodeTask ? <CodewarsRunner key={selectedCodeTask.slug} task={selectedCodeTask} onBack={() => setSelectedCodeTask(null)} onAttempt={loadCodewarsHistory}/> : pagedCodewars.length ? <><div className="codewars-results-count">Найдено задач: {visibleCodewars.length}</div><div className="codewars-grid">{pagedCodewars.map(item => { const skills = item.tags.map(tag => ({ tag, label: codewarsTagLabel(tag) })).filter(tag => tag.label).slice(0, 3); return <article className="codewars-card" key={item.slug}><div className="codewars-card-meta"><span>{codewarsCategoryLabels[item.category] || 'Задача'}</span><span>{codewarsDifficulty(item.rank?.name)}</span></div><h3>{item.name}</h3>{skills.length > 0 && <><p className="codewars-card-label">Навыки для решения</p><div className="codewars-tags">{skills.map(({ tag, label }) => <span key={tag}>{label}</span>)}</div></>}<div className="codewars-card-actions"><button type="button" onClick={() => setSelectedCodeTask(item)}>Решить в Jobly <span>→</span></button><a className="codewars-condition-link" href={item.url} target="_blank" rel="noreferrer">Условие ↗</a></div></article>})}</div>{codewarsPageCount > 1 && <nav className="codewars-pagination" aria-label="Страницы заданий"><button type="button" disabled={currentCodewarsPage === 1} onClick={() => setCodewarsPage(page => Math.max(1, page - 1))} aria-label="Предыдущая страница">←</button><span>{currentCodewarsPage} / {codewarsPageCount}</span><button type="button" disabled={currentCodewarsPage === codewarsPageCount} onClick={() => setCodewarsPage(page => Math.min(codewarsPageCount, page + 1))} aria-label="Следующая страница">→</button></nav>}</> : <p className="codewars-status">По этому запросу задач не найдено. Попробуйте изменить фильтры.</p>}
+        {codewarsLoading ? <p className="codewars-status">Загружаем подборку Codewars…</p> : codewarsError ? <p className="codewars-status" role="status">{codewarsError}</p> : selectedCodeTask ? <CodewarsRunner key={selectedCodeTask.slug} task={selectedCodeTask} onBack={() => setSelectedCodeTask(null)} onAttempt={loadCodewarsHistory}/> : pagedCodewars.length ? <><div className="codewars-grid">{pagedCodewars.map(item => { const skills = item.tags.map(tag => ({ tag, label: codewarsTagLabel(tag) })).filter(tag => tag.label); return <article className="codewars-card" key={item.slug}><div className="codewars-card-meta"><span>{codewarsCategoryLabels[item.category] || 'Задача'}</span><span>{codewarsDifficulty(item.rank?.name)}</span></div><h3>{item.name}</h3>{skills.length > 0 && <><p className="codewars-card-label">Навыки для решения</p><div className="codewars-tags">{skills.map(({ tag, label }) => <span key={tag}>{label}</span>)}</div></>}<div className="codewars-card-actions"><button type="button" onClick={() => setSelectedCodeTask(item)}>Решить <span>→</span></button><button className="codewars-condition-link" type="button" onClick={() => setConditionTask(item)}>Условие</button></div></article>})}</div>{codewarsPageCount > 1 && <nav className="codewars-pagination" aria-label="Страницы заданий"><button type="button" disabled={currentCodewarsPage === 1} onClick={() => setCodewarsPage(page => Math.max(1, page - 1))} aria-label="Предыдущая страница">←</button><span>{currentCodewarsPage} / {codewarsPageCount}</span><button type="button" disabled={currentCodewarsPage === codewarsPageCount} onClick={() => setCodewarsPage(page => Math.min(codewarsPageCount, page + 1))} aria-label="Следующая страница">→</button></nav>}</> : <p className="codewars-status">По этому запросу задач не найдено. Попробуйте изменить фильтры.</p>}
        </div>
        {!selectedCodeTask && <aside className="codewars-filter-panel"><h3>Фильтры задач</h3>
        <div className="codewars-filters">
-        <div><InlineFilter label="Направление" value={codewarsCategory} open={openCodewarsFilter === 'category'} onOpen={() => setOpenCodewarsFilter(openCodewarsFilter === 'category' ? '' : 'category')} onChange={value => { setCodewarsCategory(value); setCodewarsPage(1); setOpenCodewarsFilter('') }} options={[{ value: '', label: 'Все направления' }, ...codewarsCategories.map(category => ({ value: category, label: codewarsCategoryLabels[category] || category }))]}/></div>
-        <div><InlineFilter label="Сложность" value={codewarsDifficultyFilter} open={openCodewarsFilter === 'difficulty'} onOpen={() => setOpenCodewarsFilter(openCodewarsFilter === 'difficulty' ? '' : 'difficulty')} onChange={value => { setCodewarsDifficultyFilter(value); setCodewarsPage(1); setOpenCodewarsFilter('') }} options={[{ value: '', label: 'Любая сложность' }, ...['Начальная', 'Лёгкая', 'Средняя', 'Сложная', 'Экспертная'].map(level => ({ value: level, label: level }))]}/></div>
-        <div><InlineFilter label="Навык" value={codewarsSkill} open={openCodewarsFilter === 'skill'} onOpen={() => setOpenCodewarsFilter(openCodewarsFilter === 'skill' ? '' : 'skill')} onChange={value => { setCodewarsSkill(value); setCodewarsPage(1); setOpenCodewarsFilter('') }} options={[{ value: '', label: 'Все навыки' }, ...codewarsSkills.filter(skill => codewarsTagLabel(skill)).map(skill => ({ value: skill, label: codewarsTagLabel(skill) }))]}/></div>
-        <div><InlineFilter label="Язык решения" value={codewarsLanguage} open={openCodewarsFilter === 'language'} onOpen={() => setOpenCodewarsFilter(openCodewarsFilter === 'language' ? '' : 'language')} onChange={value => { setCodewarsLanguage(value); setCodewarsPage(1); setOpenCodewarsFilter('') }} options={[{ value: '', label: 'Любой язык' }, ...codewarsLanguages.map(language => ({ value: language, label: language }))]}/></div>
+        <CheckboxFilter label="Тип задачи" values={codewarsCategoriesSelected} options={codewarsCategories.map(category => ({ value: category, label: codewarsCategoryLabels[category] || category }))} onToggle={value => { setCodewarsCategoriesSelected(current => toggleFilterValue(current, value)); setCodewarsPage(1) }} onClear={() => { setCodewarsCategoriesSelected([]); setCodewarsPage(1) }}/>
+        <CheckboxFilter className="codewars-difficulty-filter" label="Сложность" values={codewarsDifficultiesSelected} options={['Начальный уровень', 'Базовый уровень', 'Средний уровень', 'Продвинутый уровень', 'Экспертный уровень'].map(level => ({ value: level, label: level }))} onToggle={value => { setCodewarsDifficultiesSelected(current => toggleFilterValue(current, value)); setCodewarsPage(1) }} onClear={() => { setCodewarsDifficultiesSelected([]); setCodewarsPage(1) }}/>
+        <div><label className="codewars-filter-field"><span className="codewars-filter-label">Навык</span><select className="codewars-filter-select" value={codewarsSkill} onChange={event => { setCodewarsSkill(event.target.value); setCodewarsPage(1) }}><option value="">Все навыки</option>{codewarsSkills.filter(skill => codewarsTagLabel(skill)).map(skill => <option key={skill} value={skill}>{codewarsTagLabel(skill)}</option>)}</select></label></div>
+        <div><label className="codewars-filter-field"><span className="codewars-filter-label">Язык решения</span><select className="codewars-filter-select" value={codewarsLanguage} onChange={event => { setCodewarsLanguage(event.target.value); setCodewarsPage(1) }}><option value="">Любой язык</option>{codewarsLanguages.map(language => <option key={language} value={language}>{language}</option>)}</select></label></div>
        </div></aside>}
       </div>
+      {conditionTask && <div className="codewars-condition-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setConditionTask(null) }}><section className="codewars-condition-modal" role="dialog" aria-modal="true" aria-labelledby="codewars-condition-title"><div className="codewars-condition-modal-heading"><div><p className="jobs-eyebrow">ПОЛНОЕ УСЛОВИЕ</p><h2 id="codewars-condition-title">{conditionTask.name}</h2></div><button type="button" onClick={() => setConditionTask(null)} aria-label="Закрыть условие">×</button></div>{conditionTask.description ? <pre>{conditionTask.description}</pre> : <p>Подробное условие для этой задачи не удалось загрузить. Откройте оригинал на Codewars.</p>}<a href={conditionTask.url} target="_blank" rel="noreferrer">Открыть задачу на Codewars ↗</a></section></div>}
     </section>}
 
     {mode === 'codewars' && !selectedCodeTask && <section className="codewars-history service-card"><div><p className="jobs-eyebrow">ВАШ ПРОГРЕСС</p><h2>История запусков</h2></div>{codewarsHistory.length ? <div className="codewars-history-list">{codewarsHistory.map(item => <article key={item.id}><strong>{item.taskName}</strong><span>{item.language} · {item.result === 'sample_passed' ? 'учебный пример пройден' : item.result === 'sample_failed' ? 'учебный пример не пройден' : item.result === 'error' ? 'ошибка выполнения' : 'код выполнен'}</span><small>{new Date(item.createdAt).toLocaleString('ru-RU')}</small></article>)}</div> : <p>Запуски задач в редакторе появятся здесь.</p>}</section>}

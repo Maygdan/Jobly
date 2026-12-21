@@ -1,64 +1,82 @@
-# Environment variables and local secrets
-**/.env
-**/.env.*
-!**/.env.example
-!**/.env.*.example
+# ===== Секреты и локальная конфигурация (самое важное) =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+auth.json
+.codex-profiles/
 
-# Python
+# ===== Python (backend) =====
 __pycache__/
 *.py[cod]
-*$py.class
-.Python
-venv/
+*.egg-info/
 .venv/
+venv/
 env/
-.env/
-pip-wheel-metadata/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
 htmlcov/
 
-# Node.js / frontend build output
+# ===== Node.js (frontend) =====
 node_modules/
 dist/
 build/
-.vite/
 .next/
+.nuxt/
+.vite/
+.cache/
+.parcel-cache/
 coverage/
 npm-debug.log*
 yarn-debug.log*
+yarn-error.log*
 pnpm-debug.log*
+*.tsbuildinfo
 
-# Go build and test output
-/backend/api
-/backend/jobly-api
-*.exe
-*.dll
-*.so
-*.dylib
-*.test
-*.out
-*.prof
+# ===== Docker =====
+docker-compose.override.yml
+.docker/
 
-# Local databases, logs, uploads, and generated artifacts
-*.db
+# ===== Базы данных и локальные данные =====
 *.sqlite
 *.sqlite3
+*.db
+*.dump
+
+# ===== Тесты в браузере (Playwright) =====
+test-results/
+playwright-report/
+playwright/.cache/
+screenshots/
+
+# ===== Логи и временные файлы =====
 *.log
-backend/uploads/
-backend/data/
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
 
-# Downloaded model weights and local Ollama data
-*.gguf
-.ollama/
+# ===== Операционная система =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
 
-# Local IDE and operating-system files
-.idea/
+# ===== Редакторы =====
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
-.DS_Store
-Thumbs.db
-Desktop.ini
+.idea/
+*.code-workspace
+
+# ===== ИИ-помощники =====
+# AGENTS.md и .agents/skills/ полезно хранить в репозитории, чтобы правила были общими.
+# Если не хотите коммитить скиллы, раскомментируйте строку ниже:
+# .agents/

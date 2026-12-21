@@ -1,5 +1,6 @@
 import ServiceLayout from '../components/ServiceLayout'
 import FaqPage from './services/FaqPage'
+import FeedbackPage from './services/FeedbackPage'
 import KnowledgePage from './services/KnowledgePage'
 import PracticeHubPage from './services/PracticeHubPage'
 import type { AuthUser } from '../types'
@@ -9,9 +10,9 @@ const sectionTitles: Record<string, string> = {
   '/preparation': 'Подготовка',
   '/practice': 'Подготовка',
   '/tests': 'Подготовка',
-  '/faq': 'Помощь и поддержка',
-  '/problem': 'Помощь и поддержка',
-  '/support': 'Помощь и поддержка',
+  '/faq': 'FAQ?',
+  '/problem': 'Обратиться в поддержку',
+  '/support': 'Обратиться в поддержку',
 }
 
 function getContent(path: string) {
@@ -20,9 +21,9 @@ function getContent(path: string) {
     case '/preparation': return <PracticeHubPage initialMode={new URLSearchParams(window.location.search).get('mode') === 'tests' ? 'simulation' : 'codewars'}/>
     case '/practice': return <PracticeHubPage/>
     case '/tests': return <PracticeHubPage initialMode="simulation"/>
-    case '/faq':
+    case '/faq': return <FaqPage/>
     case '/support':
-    case '/problem': return <FaqPage/>
+    case '/problem': return <FeedbackPage path={path as '/problem' | '/support'}/>
     default: return null
   }
 }

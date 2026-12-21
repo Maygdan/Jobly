@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { FeedbackForm } from './FeedbackPage'
 
 const questions = [
   ['Что такое Jobly?', 'Jobly объединяет поиск IT-вакансий и стажировок с инструментами подготовки: базой знаний, практическими заданиями и тренировкой собеседований.'],
@@ -18,25 +17,19 @@ export default function FaqPage() {
   const [openQuestion, setOpenQuestion] = useState<number | null>(null)
 
   return <>
-    <p className="jobs-eyebrow">Помощь и поддержка</p>
-    <h1>Помощь и поддержка</h1>
-    <p className="service-lead">Ответы о работе Jobly и форма для вопросов, проблем и предложений.</p>
-    <div className="help-center-grid">
-      <section className="help-center-faq" aria-label="Частые вопросы">
-        <h2>Частые вопросы</h2>
-        <div className="faq-list">
+    <p className="jobs-eyebrow">ПОМОЩЬ И ПОДДЕРЖКА</p>
+    <h1>FAQ?</h1>
+    <p className="service-lead">Ответы о работе Jobly, поиске вакансий и подготовке.</p>
+    <section className="help-center-faq" aria-label="Частые вопросы">
+      <h2>Частые вопросы</h2>
+      <div className="faq-list">
           {questions.map(([question, response], index) => <article className={`service-card faq-item${openQuestion === index ? ' is-open' : ''}`} key={question}>
             <button type="button" onClick={() => setOpenQuestion(openQuestion === index ? null : index)} aria-expanded={openQuestion === index}>
               <span>{question}</span><b className="faq-chevron" aria-hidden="true"><i /></b>
             </button>
             <div className="faq-answer"><div><p>{response}</p></div></div>
           </article>)}
-        </div>
-      </section>
-      <section className="help-center-contact" aria-label="Форма обращения">
-        <h2>Написать нам</h2>
-        <FeedbackForm/>
-      </section>
-    </div>
+      </div>
+    </section>
   </>
 }
