@@ -1231,3 +1231,451 @@ textarea:disabled {
     width: 100%;
   }
 }
+
+/* Preparation and Codewars workspace */
+.practice-hub {
+  max-width: 1236px;
+  margin: 0 auto;
+}
+
+.practice-hub > h1 {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: clamp(38px, 5vw, 54px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+
+.practice-hub-tabs {
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  margin: 24px 0 28px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  box-shadow: var(--shadow-rest);
+}
+
+.practice-hub-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--muted);
+  padding: 10px 18px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.practice-hub-tabs button:hover {
+  background: var(--mist-soft);
+  color: var(--sage-deep);
+}
+
+.practice-hub-tabs button.active {
+  background: var(--sage);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(107, 127, 110, .16);
+}
+
+.practice-hub-panel[hidden] {
+  display: none;
+}
+
+.codewars-library,
+.codewars-history,
+.practice-dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-rest);
+}
+
+.practice-dialog-heading h2,
+.codewars-history h2,
+.practice-history h2 {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  letter-spacing: -.02em;
+}
+
+.practice-dialog-heading p:not(.jobs-eyebrow),
+.codewars-ai-help > div:first-child p:not(.jobs-eyebrow) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.codewars-source-link,
+.codewars-card-actions button,
+.codewars-card-actions > a,
+.practice-new {
+  transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+
+.codewars-source-link {
+  color: var(--sage-deep);
+  font-size: 13px;
+}
+
+.codewars-filter-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+
+.codewars-filter-panel h3 {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.codewars-search-filter {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.codewars-search-filter input,
+.codewars-filter-select,
+.codewars-task-select select,
+.codewars-run-form select {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: 0;
+}
+
+.codewars-search-filter input:focus,
+.codewars-filter-select:focus,
+.codewars-task-select select:focus,
+.codewars-run-form select:focus,
+.codewars-ai-help textarea:focus,
+.codewars-source:focus,
+.codewars-stdin:focus {
+  border-color: var(--sage);
+  box-shadow: var(--focus-ring);
+  outline: 0;
+}
+
+.codewars-filter-select {
+  padding: 10px 12px;
+}
+
+.codewars-checkbox-filter {
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+}
+
+.codewars-checkbox-filter legend,
+.codewars-filter-label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.codewars-filter-clear {
+  color: var(--sage-deep);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.codewars-checkbox-options label {
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.codewars-checkbox-options label:has(input:checked) {
+  border-color: rgba(107, 127, 110, .16);
+  background: var(--mist-soft);
+  color: var(--sage-deep);
+}
+
+.codewars-card {
+  min-height: 215px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: none;
+  transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out), border-color var(--t-base) var(--ease-out);
+}
+
+.codewars-card:hover {
+  border-color: rgba(107, 127, 110, .24);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.codewars-card-meta {
+  color: var(--sage-deep);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.codewars-card-meta span,
+.codewars-tags span {
+  border: 1px solid rgba(107, 127, 110, .08);
+  background: var(--mist-soft);
+  color: var(--sage-deep);
+}
+
+.codewars-card h3 {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+.codewars-card-label,
+.codewars-status {
+  color: var(--muted);
+}
+
+.codewars-card-actions button {
+  min-height: 40px;
+  border: 1px solid rgba(107, 127, 110, .10);
+  background: var(--mist-soft);
+  color: var(--sage-deep);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.codewars-card-actions button:first-child {
+  border-color: var(--sage);
+  background: var(--sage);
+  color: #fff;
+}
+
+.codewars-card-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.codewars-card-actions button:first-child:hover {
+  background: var(--sage-deep);
+}
+
+.codewars-card-actions button.codewars-condition-link {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.codewars-card-actions button.codewars-condition-link:hover {
+  border-color: rgba(107, 127, 110, .24);
+  background: var(--mist-soft);
+}
+
+.codewars-pagination button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--sage-deep);
+}
+
+.codewars-pagination button:hover:not(:disabled) {
+  border-color: rgba(107, 127, 110, .24);
+  background: var(--mist-soft);
+}
+
+.codewars-workspace {
+  border-top-color: var(--line);
+}
+
+.codewars-workspace-heading h3,
+.codewars-ai-help h4,
+.codewars-translation-heading h4 {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  letter-spacing: -.015em;
+}
+
+.codewars-brief,
+.codewars-translation-text {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.codewars-condition-translation,
+.codewars-ai-help,
+.codewars-output,
+.codewars-full-description {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.codewars-full-description {
+  background: var(--mist-soft);
+}
+
+.codewars-full-description summary,
+.codewars-full-description a,
+.codewars-translation-heading span {
+  color: var(--sage-deep);
+}
+
+.codewars-example {
+  border: 1px solid rgba(107, 127, 110, .10);
+  background: var(--mist-soft);
+  color: var(--muted);
+}
+
+.codewars-example code,
+.codewars-output pre,
+.codewars-source,
+.codewars-stdin {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.codewars-source,
+.codewars-stdin {
+  border: 1px solid rgba(32, 43, 38, .24);
+  background: #202720;
+  color: #F7F5EF;
+}
+
+.codewars-source:focus,
+.codewars-stdin:focus {
+  border-color: var(--moss);
+  box-shadow: 0 0 0 3px rgba(167, 184, 167, .20);
+}
+
+.codewars-ai-help textarea,
+.practice-answer-form textarea,
+.practice-start input,
+.practice-start select {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-body);
+  outline: 0;
+}
+
+.codewars-ai-help textarea:focus,
+.practice-answer-form textarea:focus,
+.practice-start input:focus,
+.practice-start select:focus {
+  border-color: var(--sage);
+  box-shadow: var(--focus-ring);
+}
+
+.codewars-ai-answer {
+  border: 1px solid rgba(107, 127, 110, .10);
+  background: var(--mist-soft);
+  color: var(--ink);
+}
+
+.codewars-output {
+  border-radius: var(--r-md);
+}
+
+.codewars-output pre {
+  background: #202720;
+  color: #F7F5EF;
+}
+
+.codewars-output pre.is-error {
+  color: #FFD4CF;
+}
+
+.codewars-history-list article,
+.practice-history-item {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  color: var(--muted);
+}
+
+.codewars-history-list article strong,
+.practice-history-item strong {
+  color: var(--ink);
+}
+
+.codewars-history-list article small,
+.practice-history-item small,
+.codewars-history > p,
+.practice-history > p {
+  color: var(--muted);
+}
+
+.codewars-condition-modal {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-hover);
+}
+
+.codewars-condition-modal-heading h2 {
+  color: var(--ink);
+  font-family: var(--font-heading);
+}
+
+.codewars-condition-modal-heading > button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--sage-deep);
+}
+
+.codewars-condition-modal > pre,
+.codewars-condition-modal > p {
+  color: var(--ink);
+}
+
+.codewars-condition-modal > a {
+  color: var(--sage-deep);
+  font-weight: 700;
+}
+
+.practice-error,
+.codewars-status[role="status"] {
+  color: var(--error);
+}
+
+.practice-wait {
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .practice-hub-tabs {
+    width: 100%;
+  }
+
+  .practice-hub-tabs button {
+    flex: 1 1 0;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .codewars-library,
+  .codewars-history,
+  .practice-dialog {
+    border-radius: var(--r-md);
+  }
+
+  .codewars-card {
+    min-height: 0;
+  }
+
+  .codewars-card-actions {
+    width: 100%;
+  }
+
+  .codewars-card-actions button {
+    min-height: 44px;
+  }
+}
