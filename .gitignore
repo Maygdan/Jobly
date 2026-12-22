@@ -77,8 +77,8 @@ $RECYCLE.BIN/
 *.code-workspace
 
 # ===== ИИ-помощники =====
-AGENTS.md и .agents/skills/ полезно хранить в репозитории, чтобы правила были общими.
-Если не хотите коммитить скиллы, раскомментируйте строку ниже:
 .agents/
 skills-lock.json
 .claude/
+AGENTS.md
+.agents/skills/
