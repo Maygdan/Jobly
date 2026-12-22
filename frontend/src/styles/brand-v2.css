@@ -2524,3 +2524,128 @@ textarea:disabled {
     height: 36px;
   }
 }
+
+/* Feedback form */
+.feedback-form {
+  max-width: 680px;
+  gap: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-rest);
+  padding: 24px;
+}
+
+.feedback-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.feedback-form select,
+.feedback-form input,
+.feedback-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--ink);
+  padding: 11px 12px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  outline: 0;
+  resize: vertical;
+  transition: border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+
+.feedback-form textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+
+.feedback-form input::placeholder,
+.feedback-form textarea::placeholder {
+  color: #92988F;
+  opacity: 1;
+}
+
+.feedback-form select:focus,
+.feedback-form input:focus,
+.feedback-form textarea:focus {
+  border-color: var(--sage);
+  box-shadow: var(--focus-ring);
+  outline: 0;
+}
+
+.optional-label {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.feedback-form .service-primary {
+  min-height: 44px;
+  justify-self: start;
+  margin-top: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--sage);
+  color: #fff;
+  padding: 10px 16px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: 0 8px 18px rgba(107, 127, 110, .14);
+}
+
+.feedback-form .service-primary:hover {
+  background: var(--sage-deep);
+  transform: translateY(-1px);
+}
+
+.feedback-form .service-primary:active {
+  transform: scale(.98);
+}
+
+.feedback-form .auth-error {
+  margin: 0;
+  border: 1px solid rgba(162, 63, 58, .16);
+  border-radius: var(--r-sm);
+  background: #FFF1EE;
+  color: var(--error);
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.draft-notice {
+  margin: 0;
+  border: 1px solid rgba(107, 127, 110, .12);
+  border-radius: var(--r-sm);
+  background: var(--mist-soft);
+  color: var(--sage-deep);
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+@media (max-width: 650px) {
+  .feedback-form {
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .feedback-form textarea {
+    min-height: 148px;
+  }
+
+  .feedback-form .service-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
