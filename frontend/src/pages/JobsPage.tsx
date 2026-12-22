@@ -45,7 +45,7 @@ export default function JobsPage({ tab, user }: Props) {
         <section className="jobs-hero">
           <div>
             <p className="jobs-eyebrow">JOBLY · РАБОТА И СТАЖИРОВКИ В IT</p>
-            <h1>Найдите свою<br/>следующую возможность.</h1>
+            <h1>Найдите свою следующую возможность.</h1>
             <p>Подходящие вакансии и стажировки — спокойно и без лишнего шума.</p>
           </div>
         </section>
