@@ -81,3 +81,4 @@ AGENTS.md и .agents/skills/ полезно хранить в репозитор
 Если не хотите коммитить скиллы, раскомментируйте строку ниже:
 .agents/
 skills-lock.json
+.claude/
