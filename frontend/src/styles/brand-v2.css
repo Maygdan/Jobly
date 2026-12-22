@@ -170,12 +170,13 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--sage); }
 .simulation-history>article { color: var(--muted); font-size: 14px; }
 .simulation-history>article strong { color: var(--sage-deep); font-size: 15px; }
 
-.faq-list { gap: 12px; }
+.faq-list { gap: 12px; max-width: 860px; }
 .faq-item { overflow: hidden; transition: box-shadow var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out); }
 .faq-item>button { min-height: 60px; color: var(--ink); font: 500 16px/1.4 var(--font-body); }
 .faq-item>button b { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border: 0; border-radius: 0; background: transparent; color: var(--sage); }
-.faq-chevron i { display: block; width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(-2px) rotate(-45deg); transition: transform 280ms cubic-bezier(.2,.7,.25,1); }
-.faq-item.is-open .faq-chevron i { transform: translateY(-2px) rotate(45deg); }
+.faq-chevron i { display: none; }
+.faq-chevron::before { content: "+"; font-size: 21px; line-height: 1; }
+.faq-item.is-open .faq-chevron::before { content: "−"; }
 .faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-slow) var(--ease-in-out); }
 .faq-item.is-open .faq-answer { grid-template-rows: 1fr; }
 .faq-answer>div { overflow: hidden; }
