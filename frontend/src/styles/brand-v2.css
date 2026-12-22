@@ -2938,3 +2938,33 @@ textarea:disabled {
     padding: 29px 24px 32px;
   }
 }
+
+.auth-shell.reset-shell {
+  min-height: 500px;
+}
+
+.auth-back-link {
+  display: block;
+  border-top: 1px solid var(--line);
+  color: var(--sage-deep);
+  text-decoration: none;
+}
+
+.auth-confirm-link {
+  min-height: 46px;
+  display: grid;
+  align-items: center;
+  border-radius: var(--r-sm);
+  background: var(--sage);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+
+.auth-confirm-link:hover {
+  background: var(--sage-deep);
+  transform: translateY(-1px);
+}
