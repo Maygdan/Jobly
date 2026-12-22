@@ -123,7 +123,7 @@ export default function ResumeTab() {
       <label>Желаемая должность<input value={draft.role} onChange={(event) => update('role', event.target.value)} required maxLength={120} placeholder="Например, frontend-разработчик"/></label>
       <label>Опыт и проекты<AutoGrowTextarea value={draft.experience} onChange={(event) => update('experience', event.target.value)} rows={3} maxLength={4000} placeholder="Опишите учебные проекты, задачи и результаты"/></label>
       <label>Навыки<AutoGrowTextarea value={draft.skills} onChange={(event) => update('skills', event.target.value)} rows={2} maxLength={2000} placeholder="Например: TypeScript, React, Git"/></label>
-      <button className="search-button">Сохранить черновик <span>→</span></button>
+      <button className="search-button">Сохранить черновик</button>
       {message && <p className="resume-message" role="status">{message}</p>}
     </form>
 

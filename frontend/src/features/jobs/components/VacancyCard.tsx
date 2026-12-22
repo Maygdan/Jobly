@@ -50,7 +50,7 @@ export default function VacancyCard({ vacancy, onToggleFavorite }: { vacancy: Va
     </div>
     <div className="job-card-bottom">
       <strong>{formatSalary(vacancy)}</strong>
-      <a href={vacancy.url} target="_blank" rel="noreferrer">Подробнее <span>↗</span></a>
+      <a href={vacancy.url} target="_blank" rel="noreferrer">Подробнее</a>
     </div>
   </article>
 }

@@ -145,7 +145,7 @@ export default function AuthPage({ mode: initialMode, nextPath }: Props) {
               {notice && <p className="auth-notice" role="status">{notice}</p>}
               {canResendVerification && !forgot && <button className="auth-forgot" type="button" disabled={busy} onClick={() => void resendVerification()}>Отправить письмо подтверждения ещё раз</button>}
               <button className="auth-submit" disabled={busy}>
-                {busy ? 'Подождите…' : forgot ? 'Отправить ссылку' : mode === 'login' ? 'Войти' : 'Зарегистрироваться'}<span>→</span>
+                {busy ? 'Подождите…' : forgot ? 'Отправить ссылку' : mode === 'login' ? 'Войти' : 'Зарегистрироваться'}
               </button>
             </form>
             {mode === 'login' && !forgot && <button className="auth-forgot" type="button" onClick={() => { setForgot(true); setError(''); setNotice('') }}>Забыли пароль?</button>}

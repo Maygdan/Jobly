@@ -29,6 +29,6 @@ export default function SearchPanel({ filters, updateFilter, reload }: Props) {
         aria-label="Город или страна"
       />
     </label>
-    <button className="search-button" onClick={reload}>Найти работу <span>→</span></button>
+    <button className="search-button" onClick={reload}>Найти работу</button>
   </section>
 }

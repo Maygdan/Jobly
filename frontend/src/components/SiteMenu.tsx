@@ -18,7 +18,7 @@ function Icon({ name }: { name: string }) {
     flag: <><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></>,
     heart: <path d="M20.8 8.7c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/>,
     collapse: <><path d="m14 7-5 5 5 5"/><path d="M4 4v16"/></>,
-    expand: <><path d="m10 7 5 5-5 5"/><path d="M20 4v16"/></>,
+    expand: <><path d="M4 6h16M4 12h16M4 18h16"/></>,
   }
   return <svg className="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }

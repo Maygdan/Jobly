@@ -23,7 +23,7 @@ export function FeedbackForm() {
     <label>Тема<input name="subject" required placeholder="Например, не открывается вакансия"/></label>
     <label>Ваше сообщение<AutoGrowTextarea name="message" rows={6} required placeholder="Опишите вопрос, проблему или идею"/></label>
     <label>Email для ответа <span className="optional-label">(необязательно)</span><input name="email" type="email" placeholder="you@example.com"/></label>
-    <button className="service-primary">Сохранить обращение <span>→</span></button>
+    <button className="service-primary">Сохранить обращение</button>
     {error && <p className="auth-error" role="alert">{error}</p>}
     {reportSaved && <p className="draft-notice" role="status">Черновик сохранён в этом браузере. Отправка обращений пока не подключена.</p>}
   </form>
