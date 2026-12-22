@@ -1,19 +1,20 @@
 /* Jobly Calm / Kit v2 — shared accessible tokens and motion rules. */
 :root {
   color-scheme: light;
-  --ivory: #F4EFE8;
+  --ivory: #F1F4F2;
   --card: #FFFDFA;
-  --mist: #D9E1D9;
-  --mist-soft: #E4EAE3;
-  --moss: #A7B8A7;
-  --sand: #C9BDAF;
-  --sand-soft: #EADFCF;
-  --sage: #5B7360;
-  --sage-deep: #4E6552;
-  --ink: #1F2B25;
-  --muted: #5F6862;
-  --error: #9C4A42;
-  --line: rgba(31, 43, 37, .10);
+  --mist: #DCE6DF;
+  --mist-soft: #EDF2EE;
+  --moss: #9FB3A5;
+  --sand: #C5A044;
+  --sand-soft: #F4EBCD;
+  --sage: #315E50;
+  --sage-deep: #244A3E;
+  --ink: #192A24;
+  --muted: #5D6A63;
+  --error: #A23F3A;
+  --success: #2F6B4F;
+  --line: rgba(25, 42, 36, .12);
   --bg-page: var(--ivory);
   --bg-surface: var(--card);
   --text: var(--ink);
@@ -21,9 +22,9 @@
   --accent: var(--sage);
   --accent-hover: var(--sage-deep);
   --on-accent: #fff;
-  --r-sm: 10px;
+  --r-sm: 8px;
   --r-md: 14px;
-  --r-lg: 20px;
+  --r-lg: 22px;
   --r-pill: 999px;
   --shadow-rest: 0 1px 2px rgba(31,43,37,.04), 0 8px 24px rgba(31,43,37,.06);
   --shadow-hover: 0 2px 4px rgba(31,43,37,.05), 0 14px 32px rgba(31,43,37,.09);
@@ -351,3 +352,172 @@ form textarea, .feedback-form textarea, .practice-answer-form textarea, .resume-
 .help-center-contact>h2{width:85%;margin-left:auto;margin-right:auto}
 @media(max-width:900px){.service-main:has(.help-center-grid){width:calc(100% - 48px);margin-left:auto;margin-right:auto}}
 @media(max-width:650px){.service-main:has(.help-center-grid){width:calc(100% - 32px);margin-left:auto;margin-right:auto}}
+
+/* Shared foundation: keep the career workspace coherent across pages. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --focus-ring: 0 0 0 3px rgba(49, 94, 80, .18);
+}
+
+body {
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.site-sidebar {
+  border-right-color: var(--line);
+  background: rgba(255, 253, 250, .96);
+  box-shadow: 8px 0 32px rgba(25, 42, 36, .06);
+  backdrop-filter: blur(12px);
+}
+
+.sidebar-toggle,
+.sidebar-nav .drawer-link,
+.sidebar-bottom {
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.sidebar-nav .drawer-link {
+  min-height: 52px;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-size: 15px;
+}
+
+.sidebar-nav .drawer-link > span:first-child {
+  border-radius: var(--r-sm);
+  background: var(--mist-soft);
+  color: var(--sage);
+}
+
+.sidebar-nav .drawer-link.active {
+  border-color: rgba(49, 94, 80, .09);
+  background: var(--mist-soft);
+  color: var(--sage-deep);
+}
+
+.sidebar-nav .drawer-link.active > span:first-child {
+  background: var(--mist);
+  color: var(--sage-deep);
+}
+
+.sidebar-nav .drawer-link:hover {
+  border-color: rgba(49, 94, 80, .08);
+  background: var(--mist-soft);
+  color: var(--sage-deep);
+}
+
+.sidebar-caption,
+.sidebar-bottom {
+  color: var(--muted);
+}
+
+.account-actions button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--sage-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.account-actions button:hover:not(:disabled) {
+  border-color: rgba(49, 94, 80, .24);
+  background: var(--mist-soft);
+}
+
+.account-actions button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.account-error {
+  border: 1px solid rgba(162, 63, 58, .18);
+  background: #FFF2F0;
+  color: var(--error);
+  font-size: 12px;
+}
+
+.project-footer,
+.jobs-footer {
+  border-top-color: var(--line);
+  background: rgba(255, 253, 250, .72);
+  color: var(--muted);
+}
+
+.project-footer .footer-brand,
+.project-footer a,
+.jobs-footer a {
+  color: var(--sage-deep);
+}
+
+.access-status {
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.access-status section {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-hover);
+}
+
+.access-status h1 {
+  font-family: var(--font-heading);
+  font-size: 28px;
+}
+
+.access-status p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.access-status button {
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+}
+
+.access-status a {
+  color: var(--sage-deep);
+  font-size: 14px;
+  font-weight: 700;
+}
