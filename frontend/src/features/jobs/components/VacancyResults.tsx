@@ -29,9 +29,9 @@ export default function VacancyResults({ vacancies, status, view, reload, page, 
     </div>}
     {status === 'ready' && vacancies.map((vacancy) => <VacancyCard key={vacancy.id} vacancy={vacancy} onToggleFavorite={() => toggleFavorite(vacancy)}/>)}
     {status === 'ready' && vacancies.length > 0 && <nav className="vacancy-pagination" aria-label="Навигация по вакансиям">
-      <button type="button" onClick={() => setPage(Math.max(0, page - 1))} disabled={page === 0}>Назад</button>
+      <button type="button" onClick={() => setPage(Math.max(0, page - 1))} disabled={page === 0} aria-label="Предыдущая страница вакансий">←</button>
       <span>Страница {page + 1} · показано {vacancies.length}</span>
-      <button type="button" onClick={() => setPage(page + 1)} disabled={!hasNextPage}>Дальше</button>
+      <button type="button" onClick={() => setPage(page + 1)} disabled={!hasNextPage} aria-label="Следующая страница вакансий">→</button>
     </nav>}
   </section>
 }

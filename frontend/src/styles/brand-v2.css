@@ -174,9 +174,16 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--sage); }
 .faq-item { overflow: hidden; transition: box-shadow var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out); }
 .faq-item>button { min-height: 60px; color: var(--ink); font: 500 16px/1.4 var(--font-body); }
 .faq-item>button b { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border: 0; border-radius: 0; background: transparent; color: var(--sage); }
-.faq-chevron i { display: none; }
-.faq-chevron::before { content: "+"; font-size: 21px; line-height: 1; }
-.faq-item.is-open .faq-chevron::before { content: "−"; }
+.faq-chevron i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--t-base) var(--ease-out);
+}
+.faq-item.is-open .faq-chevron i { transform: translateY(2px) rotate(225deg); }
 .faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-slow) var(--ease-in-out); }
 .faq-item.is-open .faq-answer { grid-template-rows: 1fr; }
 .faq-answer>div { overflow: hidden; }
@@ -316,7 +323,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--sage); }
 .article-carousel-dot:hover { background: var(--sage); transform: scale(1.2); }
 .article-carousel-dot.active { width: 12px; height: 12px; background: var(--sage); }
 .article-carousel-dot:disabled { cursor: default; }
-.faq-chevron { display: inline-grid; min-width: 30px; justify-content: center; font-size: 22px !important; font-weight: 500 !important; line-height: 1; }
+.faq-chevron { display: inline-grid; width: 30px; height: 30px; place-items: center; line-height: 1; }
 .faq-answer { transition: grid-template-rows 360ms cubic-bezier(.2,.7,.25,1); }
 .faq-answer>div { opacity: 0; transform: translateY(-5px); transition: opacity 220ms ease, transform 300ms cubic-bezier(.2,.7,.25,1); }
 .faq-item.is-open .faq-answer>div { opacity: 1; transform: translateY(0); }
@@ -857,6 +864,14 @@ textarea:disabled {
   background: var(--mist-soft);
 }
 
+.vacancy-pagination button {
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+}
+
 @media (max-width: 980px) {
   .jobs-hero {
     min-height: 190px;
@@ -1393,7 +1408,8 @@ textarea:disabled {
 }
 
 .codewars-checkbox-options label {
-  min-height: 38px;
+  min-height: 34px;
+  padding: 4px 8px;
   border: 1px solid transparent;
   border-radius: var(--r-sm);
   color: var(--muted);

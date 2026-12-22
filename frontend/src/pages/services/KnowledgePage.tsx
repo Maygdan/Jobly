@@ -59,7 +59,7 @@ export default function KnowledgePage() {
       {articleState === 'ready' && articles.length > 0 && filteredArticles.length === 0 && <p className="service-empty">По этому запросу ничего не найдено. Измените тему или поисковую фразу.</p>}
       {filteredArticles.length > 0 && <>
         <div className="article-carousel">
-          <button className="article-carousel-arrow" type="button" aria-label="Предыдущие статьи" disabled={pageCount <= 1 || slideDirection !== 0} onClick={() => movePage(-1)}>Назад</button>
+          <button className="article-carousel-arrow" type="button" aria-label="Предыдущие статьи" disabled={pageCount <= 1 || slideDirection !== 0} onClick={() => movePage(-1)}>←</button>
           <div className="article-carousel-viewport">
             <div className={`article-carousel-track${slideDirection ? ' is-sliding' : ''}`} style={{ transform: `translateX(${-40 - slideDirection * 20}%)` }} onTransitionEnd={(event) => { if (event.target === event.currentTarget && event.propertyName === 'transform') finishSlide() }}>
               {[-2, -1, 0, 1, 2].map((offset) => {
@@ -75,7 +75,7 @@ export default function KnowledgePage() {
               })}
             </div>
           </div>
-          <button className="article-carousel-arrow" type="button" aria-label="Следующие статьи" disabled={pageCount <= 1 || slideDirection !== 0} onClick={() => movePage(1)}>Далее</button>
+          <button className="article-carousel-arrow" type="button" aria-label="Следующие статьи" disabled={pageCount <= 1 || slideDirection !== 0} onClick={() => movePage(1)}>→</button>
         </div>
         {offsets.length > 1 && <nav className="article-carousel-pagination" aria-label="Навигация по подборкам" aria-live="polite">{offsets.map((offset) => {
           const targetPage = (articlePage + slideDirection + pageCount) % pageCount

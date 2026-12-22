@@ -622,9 +622,9 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 /* Codewars library: keep filters in a dedicated right-hand rail. */
 .codewars-browser-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 290px); align-items: stretch; gap: 20px; margin-top: 20px; }
 .codewars-results-column { min-width: 0; }
-.codewars-filter-panel { display: grid; min-width: 0; align-content: start; gap: 10px; padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.codewars-filter-panel { display: grid; min-width: 0; align-content: start; align-self: start; gap: 10px; padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 .codewars-filter-panel h3 { margin: 0; color: var(--ink); font: 650 16px Inter, sans-serif; }
-.codewars-filter-panel .codewars-filters { grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
+.codewars-filter-panel .codewars-filters { grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }
 .codewars-search-filter { display: grid; gap: 7px; margin: 0 0 14px; color: #566258; font-size: 12px; font-weight: 650; }
 .codewars-search-filter input { box-sizing: border-box; display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; background: var(--card); color: var(--ink); font: 500 15px/1.4 Inter, sans-serif; outline: none; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
 .codewars-search-filter input::placeholder { color: var(--muted); opacity: .8; }
@@ -652,9 +652,9 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 .codewars-checkbox-filter {
   display: grid;
   min-width: 0;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
-  padding: 11px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -679,7 +679,7 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
   align-content: start;
   grid-auto-rows: min-content;
   max-height: 192px;
-  gap: 3px;
+  gap: 2px;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 1px 4px 1px 1px;
@@ -689,10 +689,10 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 .codewars-checkbox-options label {
   display: flex !important;
   min-width: 0;
-  min-height: 36px;
+  min-height: 34px;
   align-items: center;
   gap: 9px !important;
-  padding: 6px 9px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--card);
