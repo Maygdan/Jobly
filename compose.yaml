@@ -1,0 +1,82 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: jobly-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jobly
+      POSTGRES_USER: jobly
+      POSTGRES_PASSWORD: jobly
+    ports:
+      - "5432:5432"
+    volumes:
+      - jobly-postgres:/var/lib/postgresql
+      - ./backend/jobly_schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobly -d jobly"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    container_name: jobly-llm
+    restart: unless-stopped
+    command:
+      - --hf-repo
+      - yandex/YandexGPT-5-Lite-8B-instruct-GGUF:Q4_K_M
+      - --lora
+      - /models/jobly-lora.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "11434"
+      - --ctx-size
+      - "4096"
+      - --alias
+      - jobly-llm
+      - --temperature
+      - "0.3"
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./infra/llm:/models:ro
+
+  api:
+    build:
+      context: ./backend
+    container_name: jobly-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://jobly:jobly@db:5432/jobly?sslmode=disable
+      HTTP_ADDR: :8080
+      LLM_BASE_URL: http://llm:11434/v1
+      LLM_MODEL: jobly-llm
+      LLM_TIMEOUT_SECONDS: 180
+      LLM_MAX_CONCURRENCY: 1
+      LLM_MODE: real
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/api/v1/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: jobly-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  jobly-postgres:
+  ollama-data:
