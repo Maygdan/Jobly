@@ -78,20 +78,15 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 .jobs-page > .project-footer { margin-top: auto; }
 
 .drawer-link { font-weight: 600; font-size: 15px; color: #526056; }
-.site-drawer { width: min(320px, 88vw); padding-right: 12px; }
 .drawer-link { padding-right: 0; }
 .drawer-link > span { width: 38px; height: 38px; border-radius: 12px; }
 .drawer-icon { width: 21px; height: 21px; }
 .drawer-link b { font-size: 25px; font-weight: 500; }
-.drawer-caption { font-size: 10px; }
-.menu-trigger { font-size: 13px; }
-.menu-trigger-icon { font-size: 19px !important; font-weight: 700; }
 
 /* Persistent, collapsible section rail. Width is shared with page containers. */
 :root { --sidebar-width: 248px; }
 .site-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; flex-direction: column; width: var(--sidebar-width); padding: 22px 12px 16px; overflow-x: hidden; overflow-y: auto; border-right: 1px solid #e8e2d9; background: #fbf9f5; box-shadow: 8px 0 30px #28332c08; transition: width 180ms ease; }
 .sidebar-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; gap: 8px; padding: 0 4px; }
-.sidebar-brand-row .brand { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0; color: #172338; text-decoration: none; font-size: 24px; font-weight: 750; letter-spacing: -1px; }
 .sidebar-brand-row .brand-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; background: var(--sage); color: white; font-size: 20px; }
 .sidebar-brand-row .brand-dot { color: var(--sage); }
 .sidebar-brand-name { white-space: nowrap; }
@@ -163,7 +158,7 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 .preference-answer label, .preference-editor label { display: grid; gap: 6px; color: #58665b; font-size: 12px; font-weight: 650; }
 .preference-answer textarea, .preference-editor input { width: 100%; min-width: 0; border: 1px solid #e3ded6; border-radius: 10px; padding: 11px 12px; background: #fffdfa; color: #29352d; font: 500 13px Inter, sans-serif; }
 .preference-editor p { margin: 0; color: #687168; font-size: 12px; line-height: 1.55; }
-.preference-toggle { display: flex !important; grid-template-columns: auto 1fr !important; align-items: center; }
+.preference-toggle { display: flex !important; align-items: center; }
 .preference-toggle input { width: 16px; height: 16px; accent-color: var(--sage); }
 .practice-dialog { max-width: 920px; margin-top: 24px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 8px 26px #303b3008; }
 .codewars-library { margin-top: 24px; padding: 24px; }
@@ -187,7 +182,6 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 .codewars-filter-options button { width: 100%; min-height: 44px; border: 0; border-radius: 8px; padding: 7px 9px; background: transparent; color: var(--ink); font: 500 13px Inter, sans-serif; text-align: left; cursor: pointer; }
 .codewars-filter-options button:hover, .codewars-filter-options button.is-selected { background: var(--mist-soft); color: var(--sage-deep); }
 .codewars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
-.codewars-results-count { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 .codewars-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 20px; color: var(--muted); font-size: 13px; }
 .codewars-pagination button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--sage-deep); font-size: 20px; cursor: pointer; }
 .codewars-pagination button:disabled { opacity: .4; cursor: default; }
@@ -203,8 +197,8 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 .codewars-workspace { display: grid; gap: 14px; margin: 24px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
 .codewars-workspace-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
 .codewars-workspace-heading h3 { margin: 0; color: var(--ink); font-size: 21px; }
-.codewars-task-select, .codewars-run-form label { display: grid; gap: 7px; color: #566258; font-size: 12px; font-weight: 650; }
-.codewars-task-select select, .codewars-run-form select { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--card); color: var(--ink); font: 500 13px Inter, sans-serif; }
+.codewars-run-form label { display: grid; gap: 7px; color: #566258; font-size: 12px; font-weight: 650; }
+.codewars-run-form select { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--card); color: var(--ink); font: 500 13px Inter, sans-serif; }
 .codewars-brief { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.6; }
 .codewars-full-description { padding: 13px 15px; border: 1px solid var(--line); border-radius: 11px; background: #f7f6f1; color: var(--ink); }
 .codewars-full-description summary { color: var(--sage-deep); font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -221,11 +215,9 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 .codewars-output > div span, .codewars-output > p, .codewars-privacy-note { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .codewars-output pre { overflow: auto; margin: 0; padding: 12px; border-radius: 9px; background: #20231f; color: #f5f4ed; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .codewars-output pre.is-error { color: #ffc9c5; }
-.codewars-card-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: auto; }
 .codewars-card-actions button { border: 0; border-radius: 999px; padding: 9px 12px; background: #e9efe7; color: var(--sage-deep); font: 700 12px Inter, sans-serif; cursor: pointer; }
 .codewars-card-actions > a.codewars-condition-link { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--sage-deep); font-size: 12px; font-weight: 700; text-decoration: none; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
 .codewars-card-actions > a.codewars-condition-link:hover { border-color: var(--sage); background: var(--mist-soft); text-decoration: none; transform: translateY(-1px); }
-.codewars-unavailable { color: var(--muted); font-size: 11px; }
 .practice-dialog-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
 .practice-dialog-heading h2, .practice-history h2 { margin: 0; color: var(--ink); font-size: 21px; font-weight: 700; }
 .practice-dialog-heading p:not(.jobs-eyebrow) { max-width: 620px; margin: 8px 0 0; color: #707970; font-size: 13px; line-height: 1.55; }
@@ -383,85 +375,6 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
   font-size: 11px;
 }
 
-.preparation-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  max-width: 920px;
-}
-
-.preparation-card {
-  padding: 23px;
-  border: 1px solid #ebe6de;
-  border-radius: 18px;
-  background: var(--card);
-  box-shadow: 0 8px 24px #303b3008;
-}
-
-.preparation-card h2 {
-  margin: 0;
-  color: #344137;
-  font: 600 17px/1.35 Inter, 'DM Sans', sans-serif;
-}
-
-.preparation-card p {
-  color: #80877f;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.preparation-card-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 15px;
-}
-
-.preparation-card-heading > span {
-  color: var(--sage);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.preparation-step {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  padding: 13px 0;
-  border-top: 1px solid #eee9e2;
-  color: #687168;
-  font-size: 12px;
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.preparation-step input {
-  width: 15px;
-  height: 15px;
-  margin: 1px 0 0;
-  accent-color: var(--sage);
-}
-
-.preparation-links {
-  display: grid;
-  gap: 9px;
-  margin-top: 20px;
-}
-
-.preparation-links a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #edf2eb;
-  color: #5f7662;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 600;
-}
-
 .access-status {
   min-height: 100vh;
   display: grid;
@@ -593,8 +506,7 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
     font-size: 12px;
   }
 
-  .resume-form,
-  .preparation-grid {
+  .resume-form {
     grid-template-columns: 1fr;
   }
 
@@ -604,10 +516,6 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 
   .resume-form label:nth-of-type(n + 4) {
     grid-column: auto;
-  }
-
-  .preparation-card {
-    padding: 18px;
   }
 }
 .codewars-history { display: grid; gap: 14px; margin-top: 20px; padding: 22px; }
@@ -664,16 +572,6 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
   font-size: 12px;
   font-weight: 700;
 }
-.codewars-checkbox-reset {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--sage-deep);
-  font: 600 12px Inter, sans-serif;
-  text-decoration: underline;
-  cursor: pointer;
-}
 .codewars-checkbox-options {
   display: grid;
   align-content: start;
@@ -716,23 +614,6 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
   border: 0;
   accent-color: var(--sage-deep);
 }
-.codewars-filter-select {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 9px 34px 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--card);
-  color: var(--ink);
-  font: 500 13px/1.35 Inter, sans-serif;
-  outline: none;
-}
-.codewars-filter-select:focus-visible {
-  border-color: var(--sage);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sage) 14%, transparent);
-}
 .codewars-card {
   border-color: color-mix(in srgb, var(--sage) 15%, var(--line));
   background: #f7f8f4;
@@ -747,7 +628,6 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
 }
 @media (max-width: 720px) {
   .codewars-checkbox-options { max-height: 160px; }
-  .codewars-card { background: #f7f8f4; }
 }
 
 /* Codewars catalog refinements: keep metadata readable and actions aligned. */
@@ -785,7 +665,6 @@ html::-webkit-scrollbar-thumb { border: 3px solid var(--paper); border-radius: 9
   grid-template-columns: minmax(0, 1fr) minmax(0, auto);
   align-items: center;
   justify-content: stretch;
-  flex-wrap: nowrap;
   gap: 8px;
   margin-top: auto;
   padding-top: 20px;
