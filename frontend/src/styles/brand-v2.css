@@ -2378,6 +2378,7 @@ textarea:disabled {
   flex-wrap: wrap;
   gap: 6px;
   margin-top: auto;
+  margin-bottom: 12px;
   padding-top: 12px;
 }
 
@@ -2398,7 +2399,7 @@ textarea:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
+  margin-top: 0;
   border-top: 1px solid var(--line);
   padding-top: 15px;
   color: var(--muted);

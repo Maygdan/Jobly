@@ -72,6 +72,7 @@ func main() {
 	if err := ensureSimulationStore(ctx, db); err != nil {
 		log.Fatalf("prepare simulation database: %v", err)
 	}
+	startHabrArticleSync(db)
 	startHHSyncLoop(db)
 
 	addr := os.Getenv("HTTP_ADDR")
