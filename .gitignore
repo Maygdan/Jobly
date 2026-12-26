@@ -73,12 +73,9 @@ $RECYCLE.BIN/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
-.idea/
-*.code-workspace
-
-# ===== ИИ-помощники =====
-.agents/
-skills-lock.json
-.claude/
+.DS_Store
+Thumbs.db
+Desktop.ini
 AGENTS.md
-.agents/skills/
+skills-lock.json
+.claude
