@@ -11,6 +11,25 @@ import (
 	"testing"
 )
 
+func TestSearchTermIncludesMatchingSkill(t *testing.T) {
+	profile := normalizeJobProfile(jobProfile{
+		Skills: []string{"работа с React", "Java"},
+		SearchTerms: []string{"React разработчик", "JavaScript"},
+	})
+	if !reflect.DeepEqual(profile.SearchTerms, []string{"React разработчик", "JavaScript", "React"}) {
+		t.Fatalf("unexpected terms %v", profile.SearchTerms)
+	}
+}
+
+func TestIncompleteAssistantResponse(t *testing.T) {
+	const incomplete = "Резюме обновлено и дополнено:"
+	for _, message := range []string{normalizePreferenceAssistantMessage(incomplete), normalizeResumeAssistantMessage(incomplete, "")} {
+		if message == incomplete || message == "" {
+			t.Fatal("expected a follow-up instead of an unfinished heading")
+		}
+	}
+}
+
 func TestLocalLLMJSONSchema(t *testing.T) {
 	type result struct {
 		Score          float64 `json:"score"`

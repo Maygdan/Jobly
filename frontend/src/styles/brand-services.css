@@ -968,3 +968,66 @@
     justify-content: center;
   }
 }
+
+/* Training and reference pages */
+.service-page .service-main { padding-top: 32px; min-width: 0; }
+.service-main > h1, .practice-hub > h1, .service-main > .help-center-title {
+  font: 600 clamp(32px, 4vw, 48px)/1.16 var(--font-heading);
+  letter-spacing: -.03em;
+}
+.practice-hub .practice-hub-tabs {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  width: min(100%, 560px);
+  border-radius: var(--r-md);
+  margin: 20px 0;
+  gap: 4px;
+}
+.practice-hub-tabs button {
+  min-height: 46px;
+  padding: 6px 2px;
+  font: 600 clamp(12px, 1.6vw, 15px)/1.25 var(--font-body);
+  border-radius: var(--r-sm);
+}
+.practice-hub-tabs button.active { background: var(--forest); color: var(--lime); }
+.practice-hub-panel .practice-dialog, .practice-hub-panel .codewars-library { margin-top: 0; }
+.practice-hub-panel .practice-dialog-heading p { max-width: 68ch; color: var(--muted); font-size: 15px; }
+.practice-hub-panel .codewars-filter-panel, .codewars-workspace .codewars-ai-help { background: var(--mist-soft); border-radius: var(--r-md); }
+.codewars-workspace textarea.codewars-source {
+  background: var(--forest);
+  color: var(--card);
+  caret-color: var(--lime);
+  font: 15px/1.65 Consolas, monospace;
+  tab-size: 2;
+  padding: 16px;
+  border-radius: var(--r-md);
+}
+.codewars-workspace textarea.codewars-source:focus { outline: 3px solid var(--sage); outline-offset: 2px; }
+.simulation-mode-grid article { display: flex; flex-direction: column; min-width: 0; }
+.simulation-mode-grid article button { margin-top: auto; }
+.simulation-mode-grid article.simulation-full-mode { background: var(--forest); }
+.simulation-mode-grid .simulation-full-mode :is(h3,p) { color: var(--card); }
+.simulation-full-mode .simulation-mode-icon, .simulation-full-mode button.service-primary { color: var(--forest); background: var(--lime); }
+.simulation-full-mode button.service-primary:hover:not(:disabled) { background: var(--card); color: var(--forest); }
+.simulation-levels article.active { background: var(--mist); border-color: var(--sage); }
+.simulation-levels article.active :is(strong,small,span) { color: var(--forest); }
+.round-progress { display: block; width: 100%; height: 8px; margin-bottom: 20px; accent-color: var(--sage); }
+.faq-search { display: grid; gap: 8px; margin: 24px 0; max-width: 760px; font-size: 14px; font-weight: 600; }
+.faq-search input { width: 100%; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); }
+.help-center-faq .faq-list { gap: 0; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line); }
+.help-center-faq .faq-list .faq-item { padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0; transform: none; }
+.help-center-faq .faq-item + .faq-item { border-top: 1px solid var(--line); }
+.help-center-faq .faq-list .faq-item button { background: transparent; padding: 18px 22px; min-height: 56px; }
+.help-center-faq .faq-item button:is(:hover,[aria-expanded=true]) { color: var(--sage); }
+.help-center-faq .faq-answer p { max-width: 80ch; padding: 0 22px 20px; }
+.service-page .article-card .article-category { background: var(--mist-soft); color: var(--forest); }
+@media (max-width: 1100px) {
+  .simulation-setup .simulation-mode-grid, .simulation-setup .simulation-controls { grid-template-columns: minmax(0,1fr); }
+  .simulation-mode-grid article p { min-height: 0; }
+}
+@media (max-width: 767px) {
+  .service-page .service-header { gap: 8px; }
+  .service-page .service-main { width: calc(100% - 32px); padding-top: 24px; }
+  .practice-hub .service-card { padding: 16px; }
+  .practice-hub-panel .practice-dialog-heading { flex-wrap: wrap; }
+}

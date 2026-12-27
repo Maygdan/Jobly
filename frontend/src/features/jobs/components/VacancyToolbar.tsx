@@ -12,12 +12,9 @@ type Props = {
 }
 
 export default function VacancyToolbar({ count, status, filters, updateFilter, resetFilters, view, setView, preferenceName = 'Предпочтения' }: Props) {
+  const extraCount = [filters.experience, filters.employment, filters.salaryMin, filters.salaryMax].filter(Boolean).length
   return <div id="vacancies" className="results-heading">
-    <div>
-      <p className="jobs-eyebrow">ВАША ЛЕНТА</p>
-      <h2>Вакансии для вас</h2>
-      <p className="results-count">{status === 'ready' ? `Всего найдено: ${count}` : 'Подбираем предложения…'}</p>
-    </div>
+    <h2>Предложения <span className="results-count">{status === 'ready' ? count.toLocaleString('ru-RU') : status === 'loading' ? 'Загрузка…' : ''}</span></h2>
     <div className="result-controls">
       <label className="inline-filter">Тип
         <select value={filters.kind} onChange={(event) => updateFilter('kind', event.target.value)}>
@@ -46,13 +43,13 @@ export default function VacancyToolbar({ count, status, filters, updateFilter, r
         </select>
       </label>
       <div className="view-switch" aria-label="Способ отображения">
-        <button className={view === 'grid' ? 'selected' : ''} onClick={() => setView('grid')} aria-label="Сетка">▦</button>
-        <button className={view === 'list' ? 'selected' : ''} onClick={() => setView('list')} aria-label="Список">☰</button>
+        <button className={view === 'grid' ? 'selected' : ''} aria-pressed={view === 'grid'} onClick={() => setView('grid')} aria-label="Сетка">▦</button>
+        <button className={view === 'list' ? 'selected' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')} aria-label="Список">☰</button>
       </div>
       <button className="reset-filters" onClick={resetFilters}>Сбросить</button>
     </div>
     <details className="advanced-filters">
-      <summary>Дополнительные фильтры</summary>
+      <summary>Опыт, занятость и зарплата{extraCount > 0 && ` · ${extraCount}`}</summary>
       <div className="advanced-filter-grid">
         <label>Опыт работы
           <select value={filters.experience} onChange={(event) => updateFilter('experience', event.target.value)}>

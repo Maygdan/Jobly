@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Vacancy, VacancyFilters } from '../../types'
 import { createVacancyQuery, hasDraftPreferenceProfile, vacanciesHaveNextPage, visibleVacancies } from './vacancyQuery'
-
 const initialFilters: VacancyFilters = {
   q: '',
   kind: '',
@@ -96,6 +95,7 @@ export function useVacancies() {
   }
 
   function resetFilters() {
+    if (filters.preferences && hasPreferenceProfile) updateFilter('preferences', false)
     setPage(0)
     setFilters(initialFilters)
   }

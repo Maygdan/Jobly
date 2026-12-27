@@ -36,22 +36,31 @@ export default function JobsPage({ tab, user }: Props) {
   return <div className="jobs-page">
     <header className="jobs-header">
       <SiteMenu/>
+      <WorkspaceTabs activeTab={tab}/>
       <AccountActions user={user}/>
     </header>
 
     <main className="jobs-main">
-      <WorkspaceTabs activeTab={tab}/>
-
       {tab === 'vacancies' && <>
-        <section className="jobs-hero">
-          <div>
-            <p className="jobs-eyebrow">JOBLY · РАБОТА И СТАЖИРОВКИ В IT</p>
-            <h1>Найдите свою следующую возможность.</h1>
-            <p>Подходящие вакансии и стажировки — спокойно и без лишнего шума.</p>
-          </div>
-        </section>
-
-        <SearchPanel filters={filters} updateFilter={updateFilter} reload={reload}/>
+        <div className="job-search">
+          <section className="jobs-hero">
+            <div>
+              <p className="jobs-eyebrow">HeadHunter · обновляем ежедневно</p>
+              <h1>Вакансии и стажировки в IT</h1>
+              <a href="/?tab=resume#matching">Подобрать по резюме с ИИ <span aria-hidden="true">→</span></a>
+            </div>
+            <svg className="career-path" viewBox="0 0 360 160" aria-hidden="true">
+              <circle cx="242" cy="81" r="67" fill="var(--lime)"/>
+              <path fill="#8CC6A3" d="M0 160Q80 48 200 104T380 45V160Z"/>
+              <path fill="#4B9678" d="M60 160Q165 128 222 80T370 60V160Z"/>
+              <path fill="var(--forest)" d="M102 160Q220 147 287 98T370 84V160Z"/>
+              <path d="M38 152C96 68 174 170 215 87S300 100 311 28" stroke="white" fill="none" strokeWidth="3" strokeDasharray="5 7" strokeLinecap="round"/>
+              <path d="M311 35V4" stroke="var(--forest)" strokeWidth="3"/>
+              <path fill="var(--forest)" d="M312 4l29 9-29 9Z"/>
+            </svg>
+          </section>
+          <SearchPanel filters={filters} updateFilter={updateFilter} reload={reload}/>
+        </div>
 
         <VacancyToolbar
           count={totalCount}

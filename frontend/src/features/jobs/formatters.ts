@@ -6,7 +6,10 @@ export function formatSalary(vacancy: Vacancy) {
   const range = vacancy.salaryFrom != null && vacancy.salaryTo != null
     ? `${format(vacancy.salaryFrom)}–${format(vacancy.salaryTo)}`
     : format((vacancy.salaryFrom ?? vacancy.salaryTo)!)
-  return `${range} ${vacancy.currency || '₽'}`
+  const currency = vacancy.currency?.toUpperCase()
+  const unit = !currency || currency === 'RUR' || currency === 'RUB' ? '₽' : currency
+  const prefix = vacancy.salaryFrom == null ? 'до ' : vacancy.salaryTo == null ? 'от ' : ''
+  return `${prefix}${range} ${unit}`
 }
 
 export function formatPublishedDate(value?: string) {

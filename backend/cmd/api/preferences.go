@@ -91,14 +91,14 @@ func (s *server) analyzeResume(w http.ResponseWriter, r *http.Request) {
 	var result struct{Profile jobProfile `json:"profile"`; AssistantMessage string `json:"assistantMessage"`; Ready bool `json:"ready"`}
 	if err=callLocalLLM(r.Context(),system,userPrompt,&result);err!=nil{
 		if errors.Is(err,errLocalLLMInvalidResponse) {
-			writeJSON(w,http.StatusServiceUnavailable,map[string]string{"error":"Local model returned an incomplete response. Please retry."})
+			writeJSON(w,http.StatusServiceUnavailable,map[string]string{"error":"Помощник не закончил ответ. Попробуйте ещё раз."})
 		} else {
-			writeJSON(w,http.StatusServiceUnavailable,map[string]string{"error":"Local model is unavailable. Start the llm service and retry."})
+			writeJSON(w,http.StatusServiceUnavailable,map[string]string{"error":"Помощник пока недоступен. Попробуйте ещё раз через минуту."})
 		}
 		return
 	}
 	if !jobProfileHasMeaningfulData(result.Profile) {
-		writeJSON(w,http.StatusUnprocessableEntity,map[string]string{"error":"The local model could not extract useful career data. Please use a text-based resume and try again."})
+		writeJSON(w,http.StatusUnprocessableEntity,map[string]string{"error":"Не удалось найти сведения об опыте. Загрузите файл с текстом или расскажите о себе в чате."})
 		return
 	}
 	var existing jobProfile
@@ -107,7 +107,12 @@ func (s *server) analyzeResume(w http.ResponseWriter, r *http.Request) {
 	result.Profile = normalizeJobProfile(result.Profile)
 	if len(result.Profile.SearchTerms)==0 {result.Profile.SearchTerms=append([]string{},result.Profile.Roles...);result.Profile.SearchTerms=append(result.Profile.SearchTerms,result.Profile.Skills...)}
 	result.AssistantMessage=normalizeResumeAssistantMessage(result.AssistantMessage,text)
-	messages:=[]chatMessage{{Role:"assistant",Content:result.AssistantMessage}}
+	if result.AssistantMessage == "Профиль резюме подготовлен. Какие задачи или направления вам интереснее всего?" {
+		focus := "ключевой навык"
+		if len(result.Profile.Skills) > 0 { focus = result.Profile.Skills[0] }
+		result.AssistantMessage = "Уточните в резюме, как вы применяли "+focus+" на практике. Опишите задачу, ваш вклад и результат. Какой проект лучше всего это показывает?"
+	}
+	messages:=append(existingState.Messages, chatMessage{Role:"user",Content:"Анализ резюме · "+title},chatMessage{Role:"assistant",Content:result.AssistantMessage})
 	profile,_:=json.Marshal(result.Profile); history,_:=json.Marshal(messages)
 	_,err=s.db.ExecContext(r.Context(),`INSERT INTO user_job_preferences(user_id,profile,messages,source_resume_id,enabled) VALUES($1,$2,$3,$4,$5) ON CONFLICT(user_id) DO UPDATE SET profile=$2,messages=$3,source_resume_id=$4,enabled=user_job_preferences.enabled OR $5,updated_at=now()`,user.ID,profile,history,resumeID,result.Ready)
 	if err==nil {_,err=s.db.ExecContext(r.Context(),`UPDATE user_resumes SET parsed_data=$1,raw_text=NULL WHERE id=$2 AND user_id=$3`,profile,resumeID,user.ID)}
@@ -120,23 +125,25 @@ func (s *server) chatPreferences(w http.ResponseWriter,r *http.Request){
 	var in struct{Answer string `json:"answer"`};r.Body=http.MaxBytesReader(w,r.Body,8<<10);if json.NewDecoder(r.Body).Decode(&in)!=nil||strings.TrimSpace(in.Answer)==""||len([]rune(in.Answer))>2000{writeJSON(w,http.StatusBadRequest,map[string]string{"error":"Enter an answer of up to 2000 characters"});return}
 	state,err:=s.readPreferences(r.Context(),user.ID);if err!=nil{writeJSON(w,http.StatusInternalServerError,map[string]string{"error":"Could not load preferences"});return}
 	var profile jobProfile;if err=json.Unmarshal(state.Profile,&profile);err!=nil{writeJSON(w,http.StatusInternalServerError,map[string]string{"error":"Saved profile is invalid"});return}
-	history:=append(state.Messages,chatMessage{Role:"user",Content:strings.TrimSpace(in.Answer)}); if len(history)>12 { history=history[len(history)-12:] }; encoded,_:=json.Marshal(map[string]any{"profile":profile,"conversation":history})
+	history:=append(state.Messages,chatMessage{Role:"user",Content:strings.TrimSpace(in.Answer)}); contextMessages:=history
+	if len(contextMessages)>12 { contextMessages=contextMessages[len(contextMessages)-12:] }
+	encoded,_:=json.Marshal(map[string]any{"profile":profile,"conversation":contextMessages})
 	system:=preferenceChatPrompt()
 	var result struct{Profile jobProfile `json:"profile"`;AssistantMessage string `json:"assistantMessage"`;Ready bool `json:"ready"`}
 	if err=callLocalLLM(r.Context(),system,string(encoded),&result);err!=nil{
 		if errors.Is(err,errLocalLLMInvalidResponse) {
-			writeJSON(w,http.StatusServiceUnavailable,map[string]string{"error":"Local model returned an incomplete response. Please try again."})
+			writeJSON(w,http.StatusServiceUnavailable,map[string]string{"error":"Помощник не закончил ответ. Попробуйте ещё раз."})
 		} else {
-			writeJSON(w,http.StatusServiceUnavailable,map[string]string{"error":"Local model is unavailable. Start the llm service and retry."})
+			writeJSON(w,http.StatusServiceUnavailable,map[string]string{"error":"Помощник пока недоступен. Попробуйте ещё раз через минуту."})
 		}
 		return
 	}
 	if !jobProfileHasMeaningfulData(result.Profile) {
-		writeJSON(w,http.StatusUnprocessableEntity,map[string]string{"error":"The local model returned an incomplete profile. Please try again."})
-		return
+		result.Profile = profile
+		result.Ready = false
 	}
 	result.AssistantMessage=normalizePreferenceAssistantMessage(result.AssistantMessage)
-	if result.AssistantMessage!=""{history=append(history,chatMessage{Role:"assistant",Content:result.AssistantMessage})};if len(result.Profile.SearchTerms)==0{result.Profile.SearchTerms=append(result.Profile.Roles,result.Profile.Skills...)}
+	if result.AssistantMessage!=""{history=append(history,chatMessage{Role:"assistant",Content:result.AssistantMessage})};if len(result.Profile.SearchTerms)==0{result.Profile.SearchTerms=append(append([]string{},result.Profile.Roles...),result.Profile.Skills...)}
 	result.Profile=normalizeJobProfile(result.Profile)
 	profileJSON,_:=json.Marshal(result.Profile);messagesJSON,_:=json.Marshal(history)
 	_,err=s.db.ExecContext(r.Context(),`INSERT INTO user_job_preferences(user_id,filter_name,enabled,profile,messages) VALUES($1,$2,$3,$4,$5) ON CONFLICT(user_id) DO UPDATE SET profile=EXCLUDED.profile,messages=EXCLUDED.messages,enabled=user_job_preferences.enabled OR EXCLUDED.enabled,updated_at=now()`,user.ID,state.Name,state.Enabled||result.Ready,profileJSON,messagesJSON);if err!=nil{writeJSON(w,http.StatusInternalServerError,map[string]string{"error":"Could not save conversation"});return}
@@ -223,6 +230,7 @@ func localLLMJSONSchema(t reflect.Type) map[string]any {
 			if name == "" { name = field.Name }
 			fieldSchema := localLLMJSONSchema(field.Type)
 			if name == "score" { fieldSchema["minimum"] = 0; fieldSchema["maximum"] = 10 }
+			if name == "translation" { fieldSchema["minLength"] = 12 }
 			if name == "question" || name == "referenceAnswer" || name == "answer" || name == "shortFeedback" || name == "detailedAnswer" || name == "assistantMessage" { fieldSchema["minLength"] = 1 }
 			properties[name] = fieldSchema
 			required = append(required, name)
@@ -267,7 +275,7 @@ func jobProfileHasMeaningfulData(profile jobProfile) bool {
 func normalizeResumeAssistantMessage(message, resumeText string) string {
 	fallback := "Профиль резюме подготовлен. Какие задачи или направления вам интереснее всего?"
 	message = strings.Join(strings.Fields(strings.TrimSpace(message)), " ")
-	if message == "" || len([]rune(message)) > 2000 {
+	if message == "" || strings.HasSuffix(message, ":") || strings.Contains(strings.ToLower(message), "резюме обновлено") || len([]rune(message)) > 2000 {
 		return fallback
 	}
 	normalizedMessage := strings.ToLower(strings.Trim(message, " \t\r\n.,;:!?-"))
@@ -307,8 +315,8 @@ func normalizeResumeAssistantMessage(message, resumeText string) string {
 }
 
 func normalizePreferenceAssistantMessage(message string) string {
-	message = strings.Join(strings.Fields(strings.TrimSpace(message)), " ")
-	if len([]rune(message)) < 12 || len(strings.Fields(message)) < 2 {
+	message = strings.TrimSpace(strings.ReplaceAll(message, "**", ""))
+	if strings.HasSuffix(message, ":") || len([]rune(message)) < 12 || len(strings.Fields(message)) < 2 {
 		return "Какое направление работы вам интереснее всего?"
 	}
 	return message
@@ -354,7 +362,30 @@ func normalizeJobProfile(profile jobProfile) jobProfile {
 	profile.Roles = mergeUniqueStrings(profile.Roles)
 	profile.Skills = mergeUniqueStrings(profile.Skills)
 	profile.Interests = mergeUniqueStrings(profile.Interests)
-	profile.SearchTerms = mergeUniqueStrings(profile.SearchTerms)
+	// Keep a confirmed skill as a standalone query when the model embeds
+	// it in a longer role. This also matches titles in a different language.
+	terms := append([]string(nil), profile.SearchTerms...)
+	confirmed := make(map[string]bool)
+	for _, phrase := range mergeUniqueStrings(profile.Skills, profile.Interests, profile.Roles) {
+		for _, word := range strings.Fields(phrase) {
+			confirmed[strings.ToLower(strings.Trim(word, ",;()"))] = true
+		}
+	}
+	for _, phrase := range profile.SearchTerms {
+		for _, word := range strings.Fields(phrase) {
+			token := strings.Trim(word, ",;()")
+			if len(token) < 2 || !confirmed[strings.ToLower(token)] { continue }
+			// Avoid broadening a search with generic words ("разработчик", "junior").
+			switch strings.ToLower(token) {
+			case "junior", "middle", "senior", "developer", "engineer", "remote", "intern", "it":
+				continue
+			}
+			if strings.ContainsAny(token, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
+				terms = append(terms, token)
+			}
+		}
+	}
+	profile.SearchTerms = mergeUniqueStrings(terms)
 	profile.Locations = mergeUniqueStrings(profile.Locations)
 	if profile.SalaryMin < 0 { profile.SalaryMin = 0 }
 	return profile

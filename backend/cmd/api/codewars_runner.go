@@ -74,17 +74,17 @@ func (s *server) executeCodewarsSubmission(w http.ResponseWriter, r *http.Reques
 	client := &http.Client{Timeout: 24 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Code execution service is unavailable. Try again later."})
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Сервис запуска Judge0 недоступен. Повторите попытку позже."})
 		return
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Code execution service rejected the request. Try again later."})
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Judge0 отклонил запрос. Код остался в редакторе. Повторите запуск позже."})
 		return
 	}
 	var result codeExecutionResult
 	if json.NewDecoder(io.LimitReader(resp.Body, 24<<10)).Decode(&result) != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Could not read the code execution result."})
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Не удалось прочитать результат запуска."})
 		return
 	}
 	writeJSON(w, http.StatusOK, result)

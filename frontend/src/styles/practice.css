@@ -1,0 +1,74 @@
+/* Task catalogue */
+.task-heading, .task-filter-head, .task-applied, .task-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.task-heading, .task-filter-head { justify-content: space-between; }
+.task-heading h2 { margin: 0; font: 700 22px/1.3 var(--font-body); overflow-wrap: anywhere; }
+.task-heading span { color: var(--sage); font: 600 15px var(--font-body); }
+.task-filter-head button, .task-applied button, .task-switch button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--sage-deep);
+  font: 600 14px var(--font-body);
+  min-height: 36px;
+}
+.task-filter-head button:disabled { color: var(--muted); cursor: default; }
+.task-filter-head button:hover:enabled { text-decoration: underline; }
+.task-applied { margin-bottom: 16px; gap: 6px; }
+.task-applied button { background: var(--mist-soft); padding: 6px 12px; border-radius: var(--r-pill); }
+.task-applied button:hover { background: var(--mist); }
+.practice-hub-panel .codewars-filter-panel { background: var(--card); padding: 16px; }
+.task-group { padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
+.task-group summary, .task-instructions summary { cursor: pointer; color: var(--forest); font: 600 15px var(--font-body); }
+.task-group .codewars-checkbox-options { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 8px; }
+.task-group .codewars-checkbox-options label { min-height: 36px; font: 500 14px var(--font-body); }
+.codewars-filter-field .codewars-filter-options { position: static; max-height: 240px; overflow-y: auto; box-shadow: none; }
+.codewars-filter-options input { position: sticky; top: 0; width: 100%; padding: 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.codewars-browser-layout .codewars-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 16px; }
+.codewars-browser-layout .codewars-card { min-width: 0; overflow-wrap: anywhere; }
+.task-filter-toggle { display: none; }
+@media (max-width: 1050px) {
+  .task-filter-head h3, .codewars-filter-panel .codewars-filters[data-open=false] { display: none; }
+  .task-filter-toggle { display: block; }
+  .practice-hub-panel .codewars-filter-panel { padding: 4px 12px; gap: 0; }
+  .codewars-browser-layout .codewars-filter-panel { grid-row: 1; }
+  .codewars-filter-panel .codewars-filters { grid-template-columns: minmax(0,1fr); }
+}
+@media (min-width: 1051px) {
+  .codewars-library .codewars-browser-layout { grid-template-columns: minmax(0,1fr) 260px; }
+}
+
+/* The editor occupies the entire catalogue width. */
+.task-open .codewars-workspace { margin: 0; padding: 0; border: 0; max-width: none; display: grid; gap: 20px; }
+.task-open .task-heading { justify-content: flex-start; }
+.task-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--mist-soft); border-radius: var(--r-md); }
+.task-switch button[aria-pressed=true] { border-radius: var(--r-sm); background: var(--forest); color: var(--card); }
+.task-split { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; align-items: start; }
+.task-instructions, .task-editor { display: grid; min-width: 0; gap: 16px; overflow-wrap: anywhere; }
+.task-instructions > *, .task-editor > * { margin: 0; }
+.task-instructions .codewars-condition-translation { padding: 0; border: none; }
+.task-instructions .codewars-full-description, .task-instructions .codewars-example, .task-instructions .codewars-ai-help {
+  background: var(--card); border: 1px solid var(--line); padding: 14px; border-radius: var(--r-md); min-width: 0;
+}
+.task-instructions .codewars-ai-help { display: block; }
+.task-instructions .codewars-ai-help form { margin-top: 16px; }
+.task-instructions pre, .task-editor pre, .task-instructions code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-editor .codewars-run-form { grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 12px; }
+.task-editor .codewars-run-form label { min-width: 0; font: 600 14px var(--font-body); }
+.task-editor .codewars-run-form label:not(:first-child) { grid-column: 1/-1; }
+.task-editor .codewars-run-form .service-primary { grid-row: 1; grid-column: 2; padding: 0 14px; min-height: 46px; margin: 0; }
+.task-editor .codewars-run-form select { width: 100%; padding-inline: 8px; }
+.task-editor textarea.codewars-source { background: #192D29; min-height: 320px; }
+.task-editor textarea.codewars-stdin { background: var(--card); color: var(--ink); min-height: 72px; border: 1px solid var(--line); }
+@media (max-width: 1099px) {
+  .task-split[data-pane=brief] .task-editor, .task-split[data-pane=code] .task-instructions { display: none; }
+}
+@media (min-width: 1100px) {
+  .task-split { grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr); }
+  .task-switch { display: none; }
+  .task-instructions { max-height: 78vh; overflow-y: auto; padding-right: 16px; }
+}

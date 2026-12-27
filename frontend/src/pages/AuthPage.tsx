@@ -108,18 +108,18 @@ export default function AuthPage({ mode: initialMode, nextPath }: Props) {
           <div className="auth-glow"/>
           <div className="welcome-copy">
             <span className="welcome-mark">J</span>
-            <p className="welcome-kicker">ТВОЯ КАРЬЕРА НАЧИНАЕТСЯ ЗДЕСЬ</p>
-            <h1>{mode === 'login' ? 'Рады видеть вас снова' : 'Найдите работу мечты'}</h1>
-            <p>Вакансии, развитие и новые возможности — всё в одном месте.</p>
+            <p className="welcome-kicker">JOBLY · КАРЬЕРА В IT</p>
+            <h1>{mode === 'login' ? 'Рады видеть вас снова' : 'Начните карьеру в IT'}</h1>
+            <p>От первой стажировки до собеседования.</p>
             <div className="welcome-points">
-              <span>✦ Подходящие вакансии</span>
-              <span>✦ Удобный поиск карьеры</span>
+              <span>Поиск вакансий и стажировок</span>
+              <span>Подбор по резюме с ИИ</span>
+              <span>Задачи и пробные интервью</span>
             </div>
           </div>
         </section>
         <section className="auth-form-panel">
           <div className="auth-form-wrap">
-            <p className="auth-eyebrow">JOBLY · КАРЬЕРНАЯ ПЛАТФОРМА</p>
             <h2>{forgot ? 'Восстановить пароль' : mode === 'login' ? 'Вход в аккаунт' : 'Создать аккаунт'}</h2>
             <p className="auth-subtitle">
               {forgot ? 'Укажите email, и мы отправим ссылку для смены пароля.' : mode === 'login' ? 'Введите данные, чтобы продолжить' : 'Начните путь к работе, которая вам подходит'}

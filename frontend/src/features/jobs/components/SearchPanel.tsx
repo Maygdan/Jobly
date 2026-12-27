@@ -7,9 +7,9 @@ type Props = {
 }
 
 export default function SearchPanel({ filters, updateFilter, reload }: Props) {
-  return <section id="search" className="search-panel">
+  return <form role="search" onSubmit={event => { event.preventDefault(); reload() }} id="search" className="search-panel">
     <label className="search-field">
-      <span>⌕</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input
         className="search-query-input"
         value={filters.q}
@@ -17,10 +17,9 @@ export default function SearchPanel({ filters, updateFilter, reload }: Props) {
         placeholder="Должность, компания или навык"
         aria-label="Поиск по вакансиям"
       />
-      <kbd>Поиск</kbd>
     </label>
     <label className="location-field">
-      <span>⌖</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
       <input
         className="search-location-input"
         value={filters.location}
@@ -29,6 +28,6 @@ export default function SearchPanel({ filters, updateFilter, reload }: Props) {
         aria-label="Город или страна"
       />
     </label>
-    <button className="search-button" onClick={reload}>Найти работу</button>
-  </section>
+    <button className="search-button" type="submit">Найти работу</button>
+  </form>
 }

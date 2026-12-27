@@ -21,12 +21,12 @@ export default function VacancyResults({ vacancies, status, view, reload, page, 
     </div>)}
     {status === 'error' && <div className="results-message error-state">
       <strong>Не получилось загрузить вакансии</strong>
-      <p>Проверьте, что API и база данных запущены.</p>
+      <p>Проверьте подключение и повторите поиск.</p>
       <button onClick={reload}>Попробовать снова</button>
     </div>}
     {status === 'ready' && needsResumeForPreferences && <div className="results-message">
       <strong>Подбор по предпочтениям пока не настроен</strong>
-      <p>Чтобы увидеть вакансии под ваши предпочтения, поделитесь информацией о себе — загрузите резюме.</p>
+      <p><a href="/?tab=resume#matching">Расскажите помощнику о себе</a> или загрузите резюме.</p>
     </div>}
     {status === 'ready' && !needsResumeForPreferences && vacancies.length === 0 && <div className="results-message">
       <strong>Пока ничего не найдено</strong>

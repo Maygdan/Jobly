@@ -4,7 +4,7 @@ const questions = [
   ['Что такое Jobly?', 'Jobly объединяет поиск IT-вакансий и стажировок с инструментами подготовки: базой знаний, практическими заданиями и тренировкой собеседований.'],
   ['Как искать вакансии и стажировки?', 'На главной странице укажите должность, компанию или навык, при необходимости добавьте город и нажмите «Найти работу». Затем уточните выдачу фильтрами: тип позиции, удалённый формат, сортировка и избранное.'],
   ['Как работают фильтры и избранное?', 'Фильтры применяются к найденным предложениям, а переключатель вида меняет отображение карточек. Нажмите на сердечко у вакансии, чтобы добавить её в избранное; фильтр «Понравившиеся» покажет отмеченные предложения.'],
-  ['Где посмотреть полное описание вакансии?', 'Нажмите «Подробнее» на карточке. В подробностях отображаются доступные сведения о компании, обязанностях, требованиях, графике и зарплате. Кнопка перехода откроет исходное объявление, если источник предоставил ссылку.'],
+  ['Где посмотреть полное описание вакансии?', 'Нажмите «Подробнее» в карточке. В новой вкладке откроется исходное объявление на HeadHunter.'],
   ['Как загрузить резюме?', 'Откройте раздел «Моё резюме», выберите PDF, DOC, DOCX или Markdown-файл и загрузите его. Проверьте ограничения по размеру на странице и заполните профиль: он помогает точнее учитывать ваши навыки и интересы.'],
   ['Как работает подбор вакансий по предпочтениям?', 'В разделе резюме можно заполнить предпочтения о задачах, направлениях и желаемой работе. Локальная модель помогает разобрать данные резюме и ваши ответы; проверьте и поправьте сформированный профиль перед подбором. Подбор можно отключить и продолжать искать вакансии вручную.'],
   ['Что находится в разделе «Подготовка»?', 'Раздел объединяет задачи Codewars с редактором кода и симуляцию собеседования. В Codewars можно выбрать задачу по теме или языку, написать и запустить решение; в симуляции доступны обычные раунды, блиц и диалог с локальной моделью. Истории запусков и прохождений сохраняются отдельно в аккаунте.'],
@@ -14,18 +14,23 @@ const questions = [
 ]
 
 export default function FaqPage() {
+  const [query, setQuery] = useState('')
+  const filtered = questions.filter(pair => pair.join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const [openQuestion, setOpenQuestion] = useState<number | null>(null)
 
   return <>
-    <h1 className="help-center-title">FAQ</h1>
+    <h1 className="help-center-title">Частые вопросы</h1>
+    <label className="faq-search">Поиск по вопросам и ответам
+      <input type="search" value={query} onChange={event => { setQuery(event.target.value); setOpenQuestion(null) }} placeholder="Например, как загрузить резюме"/>
+    </label>
     <section className="help-center-faq" aria-label="Частые вопросы">
-      <h2>Частые вопросы</h2>
+      {!filtered.length && <p role="status">Ничего не найдено. Попробуйте другое слово или <a href="/support">напишите в поддержку</a>.</p>}
       <div className="faq-list">
-          {questions.map(([question, response], index) => <article className={`service-card faq-item${openQuestion === index ? ' is-open' : ''}`} key={question}>
+          {filtered.map(([question, response], index) => <article className={`service-card faq-item${openQuestion === index ? ' is-open' : ''}`} key={question}>
             <button type="button" onClick={() => setOpenQuestion(openQuestion === index ? null : index)} aria-expanded={openQuestion === index}>
               <span>{question}</span><b className="faq-chevron" aria-hidden="true"><i /></b>
             </button>
-            <div className="faq-answer"><div><p>{response}</p></div></div>
+            <div className="faq-answer" aria-hidden={openQuestion !== index}><div><p>{response}</p></div></div>
           </article>)}
       </div>
     </section>

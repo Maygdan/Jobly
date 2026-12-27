@@ -46,8 +46,9 @@ describe('vacancy pagination and query', () => {
     expect(createVacancyQuery(filters, 0).has('saved')).toBe(false)
   })
 
-  it('requires an analyzed uploaded resume before enabling preference filtering by default', () => {
-    expect(hasDraftPreferenceProfile({ profile: { searchTerms: ['React'] } })).toBe(false)
+  it('allows chat profiles without uploads and requires nonempty search terms', () => {
+    expect(hasDraftPreferenceProfile({ profile: { searchTerms: ['React'] } })).toBe(true)
+    expect(hasDraftPreferenceProfile({ profile: { searchTerms: [' '] } })).toBe(false)
     expect(hasDraftPreferenceProfile({ resumeId: 7, profile: { searchTerms: [] } })).toBe(false)
     expect(hasDraftPreferenceProfile({ resumeId: 7, profile: { searchTerms: [' React '] } })).toBe(true)
   })

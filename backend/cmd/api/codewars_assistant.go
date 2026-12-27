@@ -56,30 +56,31 @@ func (s *server) codewarsHelp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	type resultShape struct {
-		Translation string `json:"translation"`
-		Answer      string `json:"answer"`
+	// Request only the field that this action needs. A required non-empty
+	// answer would otherwise conflict with the translation prompt.
+	var output any
+	var translation struct { Translation string `json:"translation"` }
+	var hint struct { Answer string `json:"answer"` }
+	payload := map[string]any{"taskTitle": in.Name, "condition": in.Description}
+	if in.Action == "translate" {
+		output = &translation
+	} else {
+		output = &hint
+		payload["question"] = in.Question
+		payload["conversation"] = in.Messages
 	}
-	context, _ := json.Marshal(map[string]any{
-		"taskTitle":   in.Name,
-		"condition":   in.Description,
-		"translation": in.Translation,
-		"question":    in.Question,
-		"conversation": in.Messages,
-	})
+	data, _ := json.Marshal(payload)
 	prompt := codewarsPrompt(in.Action)
-	var result resultShape
-	if err := callLocalLLM(r.Context(), prompt, string(context), &result); err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Локальная модель недоступна. Запустите сервис LLM и попробуйте снова."})
-		return
+	for attempt := 0; attempt < 2; attempt++ {
+		if err := callLocalLLM(r.Context(), prompt, string(data), output); err != nil {
+			break
+		}
+		text := strings.TrimSpace(translation.Translation + hint.Answer)
+		if len([]rune(text)) >= 12 && strings.ContainsAny(strings.ToLower(text), "абвгдеёжзийклмнопрстуфхцчшщъыьэюя") {
+			writeJSON(w, http.StatusOK, map[string]string{"translation": translation.Translation, "answer": hint.Answer})
+			return
+		}
+		prompt += "\nОбязательно напиши развёрнутый текст на русском языке."
 	}
-	if in.Action == "translate" && strings.TrimSpace(result.Translation) == "" {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Модель не вернула перевод. Попробуйте ещё раз."})
-		return
-	}
-	if in.Action == "ask" && strings.TrimSpace(result.Answer) == "" {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Модель не вернула ответ. Попробуйте задать вопрос иначе."})
-		return
-	}
-	writeJSON(w, http.StatusOK, result)
+	writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Помощник не смог подготовить ответ. Попробуйте ещё раз."})
 }

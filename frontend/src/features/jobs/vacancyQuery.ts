@@ -6,7 +6,7 @@ export function hasDraftPreferenceProfile(preferences: {
   resumeId?: number | null
   profile?: { searchTerms?: string[] }
 }) {
-  return Boolean(preferences.resumeId && preferences.profile?.searchTerms?.some((term) => term.trim()))
+  return Boolean(preferences.profile?.searchTerms?.some((term) => term.trim()))
 }
 
 export function createVacancyQuery(filters: VacancyFilters, page: number) {
