@@ -31,7 +31,6 @@ export function FeedbackForm() {
 
 export default function FeedbackPage({ path: _path }: { path: '/problem' | '/support' }) {
   return <>
-    <p className="jobs-eyebrow">Мы на связи</p>
     <h1>Обратная связь</h1>
     <p className="service-lead">Сообщите об ошибке, задайте вопрос или предложите улучшение.</p>
     <FeedbackForm/>

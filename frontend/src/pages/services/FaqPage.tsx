@@ -17,9 +17,7 @@ export default function FaqPage() {
   const [openQuestion, setOpenQuestion] = useState<number | null>(null)
 
   return <>
-    <p className="jobs-eyebrow">ПОМОЩЬ И ПОДДЕРЖКА</p>
-    <h1>FAQ?</h1>
-    <p className="service-lead">Ответы о работе Jobly, поиске вакансий и подготовке.</p>
+    <h1 className="help-center-title">FAQ</h1>
     <section className="help-center-faq" aria-label="Частые вопросы">
       <h2>Частые вопросы</h2>
       <div className="faq-list">

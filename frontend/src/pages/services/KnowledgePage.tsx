@@ -48,7 +48,6 @@ export default function KnowledgePage() {
     <label className="knowledge-search">
       <span aria-hidden="true">⌕</span>
       <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти статью или тему" aria-label="Поиск по статьям" />
-      <kbd>{articleState === 'loading' ? 'Загрузка…' : `${filteredArticles.length} статей`}</kbd>
     </label>
     <section className="knowledge-section">
       <div className="knowledge-section-heading"><div><p className="jobs-eyebrow">Полезные материалы</p><h2>Статьи и конспекты</h2></div></div>

@@ -9,10 +9,11 @@ type Props = {
   page: number
   setPage: (page: number) => void
   hasNextPage: boolean
+  needsResumeForPreferences: boolean
   toggleFavorite: (vacancy: Vacancy) => void
 }
 
-export default function VacancyResults({ vacancies, status, view, reload, page, setPage, hasNextPage, toggleFavorite }: Props) {
+export default function VacancyResults({ vacancies, status, view, reload, page, setPage, hasNextPage, needsResumeForPreferences, toggleFavorite }: Props) {
   return <section className={`vacancy-results ${view === 'list' ? 'list-view' : 'grid-view'}`} aria-live="polite">
     {status === 'loading' && Array.from({ length: 4 }, (_, index) => <div className="vacancy-skeleton" key={`vacancy-skeleton-${index}`} role="status" aria-label="Загружаем вакансию">
       <span className="skeleton skeleton-avatar"/><span className="skeleton skeleton-line short"/><span className="skeleton skeleton-line medium"/><span className="skeleton skeleton-line long"/><span className="skeleton skeleton-line long"/>
@@ -23,7 +24,11 @@ export default function VacancyResults({ vacancies, status, view, reload, page, 
       <p>Проверьте, что API и база данных запущены.</p>
       <button onClick={reload}>Попробовать снова</button>
     </div>}
-    {status === 'ready' && vacancies.length === 0 && <div className="results-message">
+    {status === 'ready' && needsResumeForPreferences && <div className="results-message">
+      <strong>Подбор по предпочтениям пока не настроен</strong>
+      <p>Чтобы увидеть вакансии под ваши предпочтения, поделитесь информацией о себе — загрузите резюме.</p>
+    </div>}
+    {status === 'ready' && !needsResumeForPreferences && vacancies.length === 0 && <div className="results-message">
       <strong>Пока ничего не найдено</strong>
       <p>Измените запрос или снимите часть фильтров.</p>
     </div>}

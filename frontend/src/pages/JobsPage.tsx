@@ -29,6 +29,7 @@ export default function JobsPage({ tab, user }: Props) {
     totalCount,
     toggleFavorite,
     preferenceName,
+    needsResumeForPreferences,
     reload,
   } = useVacancies()
 
@@ -62,7 +63,7 @@ export default function JobsPage({ tab, user }: Props) {
           setView={setView}
           preferenceName={preferenceName}
         />
-        <VacancyResults vacancies={vacancies} status={status} view={view} reload={reload} page={page} setPage={setPage} hasNextPage={hasNextPage} toggleFavorite={toggleFavorite}/>
+        <VacancyResults vacancies={vacancies} status={status} view={view} reload={reload} page={page} setPage={setPage} hasNextPage={hasNextPage} needsResumeForPreferences={needsResumeForPreferences} toggleFavorite={toggleFavorite}/>
       </>}
 
       {tab === 'resume' && <ResumeTab/>}

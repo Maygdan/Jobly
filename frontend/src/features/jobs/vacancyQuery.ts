@@ -2,6 +2,13 @@ import type { Vacancy, VacancyFilters } from '../../types'
 
 export const VACANCY_PAGE_SIZE = 8
 
+export function hasDraftPreferenceProfile(preferences: {
+  resumeId?: number | null
+  profile?: { searchTerms?: string[] }
+}) {
+  return Boolean(preferences.resumeId && preferences.profile?.searchTerms?.some((term) => term.trim()))
+}
+
 export function createVacancyQuery(filters: VacancyFilters, page: number) {
   const params = new URLSearchParams({
     limit: String(VACANCY_PAGE_SIZE + 1),

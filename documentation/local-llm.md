@@ -11,7 +11,7 @@ docker compose exec llm ollama list
 docker compose exec llm ollama show jobly-llm
 `
 
-Compose defines LLM_BASE_URL, LLM_MODEL, LLM_TIMEOUT_SECONDS, LLM_MAX_CONCURRENCY, and LLM_MODE for the API. However, the current API has no generation handlers, so those variables alone do not mean the application uses the model. documentation/api-endpoints.md is a planned API contract, not evidence that these features are implemented.
+Compose defines LLM_BASE_URL, LLM_MODEL, LLM_TIMEOUT_SECONDS, LLM_MAX_CONCURRENCY, and LLM_MODE for the API. The API uses this model for resume preferences, preparation, practice and Codewars assistance. Runtime prompts are centralized in backend/cmd/api/llm_prompts.go.
 
 ## Dataset and training
 

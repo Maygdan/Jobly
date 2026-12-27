@@ -32,6 +32,17 @@ type vacancy struct {
 	Requirements   *string    `json:"requirements,omitempty"`
 }
 
+func applyPreferenceConstraints(location string, remote bool, salaryMin *float64, profile jobProfile) (string, bool, *float64) {
+	if profile.RemoteOnly {
+		remote = true
+	}
+	if salaryMin == nil && profile.SalaryMin > 0 {
+		value := float64(profile.SalaryMin)
+		salaryMin = &value
+	}
+	return location, remote, salaryMin
+}
+
 func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 	user, authErr := s.sessionUser(r)
 	if authErr != nil {
@@ -78,9 +89,13 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		var raw []byte
-		if err := s.db.QueryRowContext(r.Context(), `SELECT profile FROM user_job_preferences WHERE user_id=$1`, user.ID).Scan(&raw); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		var enabled bool
+		if err := s.db.QueryRowContext(r.Context(), `SELECT profile,enabled FROM user_job_preferences WHERE user_id=$1`, user.ID).Scan(&raw, &enabled); err != nil && !errors.Is(err, sql.ErrNoRows) {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not load preferences"})
 			return
+		}
+		if !enabled {
+			usePreferences = false
 		}
 		if len(raw) > 0 && json.Unmarshal(raw, &preferenceProfile) == nil {
 			preferenceTerms = preferenceProfile.SearchTerms
@@ -102,16 +117,7 @@ func (s *server) listVacancies(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if usePreferences {
-		if location == "" && len(preferenceProfile.Locations) > 0 {
-			location = preferenceProfile.Locations[0]
-		}
-		if preferenceProfile.RemoteOnly {
-			remote = true
-		}
-		if salaryMin == nil && preferenceProfile.SalaryMin > 0 {
-			value := float64(preferenceProfile.SalaryMin)
-			salaryMin = &value
-		}
+		location, remote, salaryMin = applyPreferenceConstraints(location, remote, salaryMin, preferenceProfile)
 	}
 
 	order := "v.published_at DESC NULLS LAST, v.id DESC"

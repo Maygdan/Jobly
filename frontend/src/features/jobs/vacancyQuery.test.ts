@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Vacancy, VacancyFilters } from '../../types'
-import { createVacancyQuery, vacanciesHaveNextPage, visibleVacancies } from './vacancyQuery'
+import { createVacancyQuery, hasDraftPreferenceProfile, vacanciesHaveNextPage, visibleVacancies } from './vacancyQuery'
 
 const filters: VacancyFilters = {
   q: 'React',
@@ -44,5 +44,11 @@ describe('vacancy pagination and query', () => {
   it('adds the saved-vacancies filter only when enabled', () => {
     expect(createVacancyQuery({ ...filters, favoritesOnly: true }, 0).get('saved')).toBe('true')
     expect(createVacancyQuery(filters, 0).has('saved')).toBe(false)
+  })
+
+  it('requires an analyzed uploaded resume before enabling preference filtering by default', () => {
+    expect(hasDraftPreferenceProfile({ profile: { searchTerms: ['React'] } })).toBe(false)
+    expect(hasDraftPreferenceProfile({ resumeId: 7, profile: { searchTerms: [] } })).toBe(false)
+    expect(hasDraftPreferenceProfile({ resumeId: 7, profile: { searchTerms: [' React '] } })).toBe(true)
   })
 })

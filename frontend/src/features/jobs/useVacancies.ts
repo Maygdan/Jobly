@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Vacancy, VacancyFilters } from '../../types'
-import { createVacancyQuery, vacanciesHaveNextPage, visibleVacancies } from './vacancyQuery'
+import { createVacancyQuery, hasDraftPreferenceProfile, vacanciesHaveNextPage, visibleVacancies } from './vacancyQuery'
 
 const initialFilters: VacancyFilters = {
   q: '',
@@ -26,11 +26,17 @@ export function useVacancies() {
   const [hasNextPage, setHasNextPage] = useState(false)
   const [totalCount, setTotalCount] = useState(0)
   const [preferenceName, setPreferenceName] = useState('Предпочтения')
+  const [hasPreferenceProfile, setHasPreferenceProfile] = useState(false)
 
   useEffect(() => {
     const refreshPreferences = () => {
-      fetch('/api/v1/preferences').then(r => r.ok ? r.json() as Promise<{enabled:boolean;name?:string}> : null).then(value => {
-        if (value) { setFilters(current => ({ ...current, preferences: value.enabled })); setPreferenceName(value.name || 'Предпочтения') }
+      fetch('/api/v1/preferences').then(r => r.ok ? r.json() as Promise<{enabled:boolean;name?:string;resumeId?:number;profile?:{searchTerms?:string[]}}> : null).then(value => {
+        if (value) {
+          const hasProfile = hasDraftPreferenceProfile(value)
+          setHasPreferenceProfile(hasProfile)
+          setFilters(current => ({ ...current, preferences: hasProfile && value.enabled }))
+          setPreferenceName(value.name || 'Предпочтения')
+        }
       }).catch(() => undefined)
     }
     refreshPreferences()
@@ -39,6 +45,13 @@ export function useVacancies() {
   }, [])
 
   useEffect(() => {
+    if (filters.preferences && !hasPreferenceProfile) {
+      setVacancies([])
+      setTotalCount(0)
+      setHasNextPage(false)
+      setStatus('ready')
+      return
+    }
     if (filters.salaryMin && filters.salaryMax && Number(filters.salaryMin) > Number(filters.salaryMax)) {
       setVacancies([])
       setTotalCount(0)
@@ -72,12 +85,12 @@ export function useVacancies() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [filters, refresh, page])
+  }, [filters, refresh, page, hasPreferenceProfile])
 
   function updateFilter<K extends keyof VacancyFilters>(key: K, value: VacancyFilters[K]) {
     setPage(0)
     setFilters((current) => ({ ...current, [key]: value }))
-    if (key === 'preferences') {
+    if (key === 'preferences' && hasPreferenceProfile) {
       void fetch('/api/v1/preferences', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: value }) })
     }
   }
@@ -117,6 +130,7 @@ export function useVacancies() {
     totalCount,
     toggleFavorite,
     preferenceName,
+    needsResumeForPreferences: filters.preferences && !hasPreferenceProfile,
     reload,
   }
 }

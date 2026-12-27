@@ -53,12 +53,12 @@ export default function ResumeTab() {
   }, [])
 
   async function analyzeResume(id: number) {
-    setAssistantBusy(true); setMessage('Отправляем резюме локальной модели для анализа…')
+    setAssistantBusy(true)
     try {
       const response = await fetch(`/api/v1/resumes/${id}/analyze`, { method: 'POST' })
       const result = await readJSON<{ preferences?: PreferenceState; error?: string }>(response)
       if (!response.ok || !result.preferences) throw new Error(result.error || 'Не удалось проанализировать резюме')
-      setPreferences(normalizePreferences(result.preferences)); setMessage('Черновик профиля готов. Проверьте его и ответьте на вопрос модели.')
+      setPreferences(normalizePreferences(result.preferences)); setMessage('')
       window.dispatchEvent(new Event('jobly-preferences-updated'))
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Ошибка анализа резюме') }
     finally { setAssistantBusy(false) }
@@ -75,14 +75,6 @@ export default function ResumeTab() {
       window.dispatchEvent(new Event('jobly-preferences-updated'))
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Ошибка связи с моделью') }
     finally { setAssistantBusy(false) }
-  }
-
-  async function savePreferences(patch: Partial<PreferenceState>) {
-    const response = await fetch('/api/v1/preferences', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: patch.name ?? preferences.name, enabled: patch.enabled ?? preferences.enabled, profile: patch.profile ?? preferences.profile }) })
-    const result = await readJSON<PreferenceState & { error?: string }>(response)
-    if (!response.ok) { setMessage(result.error || 'Не удалось сохранить фильтр'); return }
-    setPreferences(normalizePreferences(result))
-    window.dispatchEvent(new Event('jobly-preferences-updated'))
   }
 
   function update<K extends keyof ResumeDraft>(key: K, value: ResumeDraft[K]) {
@@ -113,6 +105,9 @@ export default function ResumeTab() {
     finally { setUploading(false) }
   }
 
+  const lastAssistantMessage = [...preferences.messages].reverse().find((item) => item.role === 'assistant')
+  const needsPreferenceClarification = Boolean(lastAssistantMessage?.content.includes('?'))
+
   return <section className="workspace-content">
     <p className="jobs-eyebrow">ВАША ПРОФЕССИОНАЛЬНАЯ ИСТОРИЯ</p>
     <h1>Моё резюме</h1>
@@ -137,18 +132,10 @@ export default function ResumeTab() {
       {files.length > 0 && <ul className="resume-file-list">{files.map((file) => <li key={file.id}><span className="resume-file-icon" aria-hidden="true">▤</span><span className="resume-file-name"><strong>{file.title}</strong><small>{formatSize(file.size)} · {new Date(file.uploadedAt).toLocaleDateString('ru-RU')}</small></span><button type="button" className="resume-analyze" disabled={assistantBusy} onClick={() => analyzeResume(file.id)}>Подобрать вакансии</button><a href={`/api/v1/resumes/${file.id}/download`}>Скачать</a></li>)}</ul>}
     </section>
 
-    <section className="resume-files preference-panel">
-      <div><h2>Подбор по вашим предпочтениям</h2><p>Резюме и ответы анализирует локальная модель. Перед подбором проверьте и поправьте профиль.</p></div>
-      {preferences.messages.length > 0 && <div className="preference-chat" aria-live="polite">{preferences.messages.map((item, index) => <p className={item.role === 'assistant' ? 'assistant-message' : 'user-message'} key={index}><strong>{item.role === 'assistant' ? 'Jobly' : 'Вы'}:</strong> {item.content}</p>)}</div>}
+    {needsPreferenceClarification && lastAssistantMessage && <section className="resume-files preference-panel">
+      <div className="preference-chat" aria-live="polite"><p className="assistant-message">{lastAssistantMessage.content}</p></div>
       {preferences.resumeId && <form className="preference-answer" onSubmit={sendAnswer}><label>Ваш ответ<AutoGrowTextarea value={answer} onChange={event => setAnswer(event.target.value)} maxLength={2000} rows={2} placeholder="Напишите, какие задачи вам интересны"/></label><button className="search-button" disabled={assistantBusy || !answer.trim()}>Ответить модели</button></form>}
-      {preferences.profile.searchTerms.length > 0 && <div className="preference-editor">
-        <label>Название фильтра<input value={preferences.name} maxLength={80} onChange={event => setPreferences(p => ({...p,name:event.target.value}))}/></label>
-        <label>Должности и навыки для поиска<input value={preferences.profile.searchTerms.join(', ')} onChange={event => setPreferences(p => ({...p,profile:{...p.profile,searchTerms:event.target.value.split(',').map(x=>x.trim()).filter(Boolean)}}))}/></label>
-        <p>{preferences.profile.summary}</p>
-        <button type="button" className="search-button" onClick={() => void savePreferences({})}>Сохранить фильтр</button>
-        <label className="preference-toggle"><input type="checkbox" checked={preferences.enabled} onChange={event => void savePreferences({enabled:event.target.checked})}/> Включить подбор «{preferences.name}» на главной</label>
-      </div>}
-    </section>
+    </section>}
     </div>
   </section>
 }
